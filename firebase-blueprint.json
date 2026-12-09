@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account record isolating PII such as email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public art or business creator profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "styleSignature": { "type": "string", "maxLength": 60 },
+        "isPublic": { "type": "boolean" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "displayName", "bio", "styleSignature", "isPublic", "followersCount", "followingCount", "createdAt", "updatedAt"]
+    },
+    "FashionPost": {
+      "title": "FashionPost",
+      "description": "A vertical showcase video or photo with optional custom audio track across Art and Global Business.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "caption": { "type": "string", "maxLength": 280 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Mode & Stylisme",
+            "Danse & Arts Vivants",
+            "Haute Couture",
+            "Tissage & Textile",
+            "Modélisme & Coupe",
+            "Peinture",
+            "Sculpture",
+            "Photographie",
+            "Céramique & Artisanat",
+            "Illustration & Dessin",
+            "Musique & Performance",
+            "Architecture & Scénographie",
+            "Cinéma & Vidéo Art",
+            "Joaillerie & Orfèvrerie",
+            "Streetwear",
+            "Design & Objets",
+            "Commerce & E-commerce",
+            "Finance & Investissement",
+            "Technologie & IA",
+            "Immobilier & Construction",
+            "Agroalimentaire & Agriculture",
+            "Marketing & Publicité",
+            "Industrie & Logistique",
+            "Tourisme & Hôtellerie",
+            "Santé & Bien-être",
+            "Éducation & Formation",
+            "Énergie & Environnement",
+            "Médias & Communication",
+            "Conseil & Management",
+            "Artisanat Commercial & Export",
+            "Minimalisme",
+            "Vintage & Archives",
+            "Tailoring",
+            "Accessoires"
+          ]
+        },
+        "season": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 40 },
+        "soundTitle": { "type": "string", "maxLength": 80 },
+        "musicUrl": { "type": "string", "maxLength": 1500 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "maxLength": 1500 },
+        "accentColor": { "type": "string", "maxLength": 24 },
+        "tags": { "type": "array" },
+        "piecesSummary": { "type": "string", "maxLength": 500 },
+        "contactWhatsapp": { "type": "string", "maxLength": 32 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "caption",
+        "category",
+        "season",
+        "city",
+        "soundTitle",
+        "mediaType",
+        "mediaUrl",
+        "accentColor",
+        "tags",
+        "piecesSummary",
+        "contactWhatsapp",
+        "visibility",
+        "likesCount",
+        "commentsCount",
+        "savesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FashionComment": {
+      "title": "FashionComment",
+      "description": "Comment on an Art or Business showcase post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postVisibility": { "type": "string", "enum": ["public"] },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "postVisibility", "authorId", "authorName", "authorHandle", "text", "createdAt"]
+    },
+    "UserInteractionRef": {
+      "title": "UserInteractionRef",
+      "description": "User-scoped reference document for likes, bookmarks, or follows.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII user document strictly accessible by owner."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profile document."
+    },
+    "/users/{userId}/likes/{postId}": {
+      "schema": { "$ref": "#/entities/UserInteractionRef" },
+      "description": "User like markers keyed by postId."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/UserInteractionRef" },
+      "description": "User saved bookmarks keyed by postId."
+    },
+    "/users/{userId}/following/{targetUserId}": {
+      "schema": { "$ref": "#/entities/UserInteractionRef" },
+      "description": "User follow markers keyed by targetUserId."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/FashionPost" },
+      "description": "Public vertical Art and Business showcase posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/FashionComment" },
+      "description": "Comments nested under each post."
+    }
+  }
+}

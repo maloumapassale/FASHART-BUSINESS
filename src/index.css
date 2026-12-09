@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    overscroll-behavior-y: contain;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #020617;
+    color: #f8fafc;
+  }
+
+  html:not(.dark),
+  html:not(.dark) body {
+    background-color: #f4f7ff;
+    color: #0f172a;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.05) translate3d(0, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auroraDriftOne {
+  0% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) rotate(10deg) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes auroraDriftTwo {
+  0% {
+    transform: translate3d(5%, 3%, 0) rotate(0deg) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-7%, -5%, 0) rotate(-12deg) scale(0.96);
+  }
+  100% {
+    transform: translate3d(5%, 3%, 0) rotate(0deg) scale(1.05);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 14s ease-in-out infinite;
+}
+
+.animate-ken-burns-paused {
+  animation-play-state: paused;
+}
+
+.animate-spin-disc {
+  animation: spinSlow 8s linear infinite;
+}
+
+.animate-spin-disc-paused {
+  animation-play-state: paused;
+}
+
+.animate-aurora-one {
+  animation: auroraDriftOne 18s ease-in-out infinite;
+}
+
+.animate-aurora-two {
+  animation: auroraDriftTwo 22s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparkleTwinkle 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-spin-disc,
+  .animate-aurora-one,
+  .animate-aurora-two,
+  .animate-sparkle {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,420 @@
+import { FormEvent, useState } from 'react';
+import { Bot, Check, MessageCircle, MessageSquare, Plus, Send, Shirt, X } from 'lucide-react';
+import {
+  FashionComment,
+  FashionPost,
+  FIELD_LIMITS,
+  formatCompactCount,
+  formatWhatsappLink,
+  parseOutfitPieces,
+  PublicCreatorProfile,
+  validateFashionTopic,
+} from '../types/fashion';
+import { AppLang, AppTheme, getCategoryLabel, UI_COPY } from '../i18n/translations';
+import { FloralCorner } from './FloralFrame';
+import { StylistChatPanel, StylistMessage } from './StylistChatPanel';
+
+interface ContextDrawerPanelProps {
+  post: FashionPost | null;
+  creatorProfile?: PublicCreatorProfile;
+  activeTab: 'stylist' | 'pieces' | 'comments';
+  onTabChange: (tab: 'stylist' | 'pieces' | 'comments') => void;
+  comments: FashionComment[];
+  isLoadingComments: boolean;
+  isFollowing: boolean;
+  isOwnPost: boolean;
+  isSignedIn: boolean;
+  lang: AppLang;
+  theme: AppTheme;
+  onToggleFollow: (authorId: string) => void;
+  onSubmitComment: (post: FashionPost, text: string) => Promise<void>;
+  onRequireAuth: () => void;
+  onSelectTag: (tag: string) => void;
+  stylistMessages: StylistMessage[];
+  onStylistMessagesChange: (updater: (prev: StylistMessage[]) => StylistMessage[]) => void;
+  workspaceContext?: { category: string; studioName?: string } | null;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function ContextDrawerPanel({
+  post,
+  creatorProfile,
+  activeTab,
+  onTabChange,
+  comments,
+  isLoadingComments,
+  isFollowing,
+  isOwnPost,
+  isSignedIn,
+  lang,
+  theme,
+  onToggleFollow,
+  onSubmitComment,
+  onRequireAuth,
+  onSelectTag,
+  stylistMessages,
+  onStylistMessagesChange,
+  workspaceContext,
+  isOpen,
+  onClose,
+}: ContextDrawerPanelProps) {
+  const t = UI_COPY[lang];
+  const isLight = theme === 'light';
+  const [commentText, setCommentText] = useState('');
+  const [commentError, setCommentError] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
+
+  if (!post || !isOpen) return null;
+
+  const pieces = parseOutfitPieces(post.piecesSummary);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setCommentError(null);
+
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
+
+    const topicCheck = validateFashionTopic(trimmed);
+    if (!topicCheck.valid) {
+      setCommentError(topicCheck.reason || 'Contenu non autorisé.');
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      await onSubmitComment(post, trimmed);
+      setCommentText('');
+    } catch (err) {
+      setCommentError(
+        err instanceof Error
+          ? err.message
+          : lang === 'en'
+            ? 'Unable to send comment.'
+            : 'Impossible d’envoyer le commentaire.',
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-[#020716]/75 backdrop-blur-sm flex items-end lg:items-stretch justify-center lg:justify-end"
+      onClick={onClose}
+    >
+      <aside
+        className={`relative w-full max-w-xl lg:max-w-[440px] h-[84dvh] lg:h-full border-t lg:border-t-0 lg:border-l rounded-t-3xl lg:rounded-none flex flex-col overflow-hidden shadow-2xl ${
+          isLight ? 'bg-white border-blue-200 text-slate-900' : 'bg-[#071436] border-blue-400/30 text-white'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+        aria-label="FASHART BUSINESS Panel"
+      >
+        <FloralCorner position="top-left" />
+        <FloralCorner position="bottom-right" />
+
+        <div
+          className={`px-5 pt-4 pb-3 border-b shrink-0 ${
+            isLight
+              ? 'border-blue-100 bg-gradient-to-r from-blue-50 via-white to-rose-50'
+              : 'border-blue-400/20 bg-gradient-to-r from-[#0A1A47] via-[#071436] to-[#260D2A]/80'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="min-w-0">
+              <p className={`text-[11px] font-medium truncate ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
+                FASHART BUSINESS · {getCategoryLabel(post.category, lang)}
+              </p>
+              <h2 className="font-editorial text-xl truncate">{post.authorName}</h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
+                isLight ? 'text-slate-600 hover:bg-blue-100' : 'text-sky-200 hover:text-white hover:bg-blue-900/60'
+              }`}
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div
+            className={`grid grid-cols-3 gap-1 p-1 border rounded-xl ${
+              isLight ? 'bg-slate-100 border-blue-200' : 'bg-[#040C24] border-blue-400/20'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => onTabChange('stylist')}
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                activeTab === 'stylist'
+                  ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white shadow-sm'
+                  : isLight
+                    ? 'text-slate-600 hover:text-slate-900'
+                    : 'text-sky-200/80 hover:text-white'
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>FASHART {t.navAi}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange('pieces')}
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                activeTab === 'pieces'
+                  ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white shadow-sm'
+                  : isLight
+                    ? 'text-slate-600 hover:text-slate-900'
+                    : 'text-sky-200/80 hover:text-white'
+              }`}
+            >
+              <Shirt className="w-3.5 h-3.5" />
+              <span>{t.details}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange('comments')}
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                activeTab === 'comments'
+                  ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white shadow-sm'
+                  : isLight
+                    ? 'text-slate-600 hover:text-slate-900'
+                    : 'text-sky-200/80 hover:text-white'
+              }`}
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>
+                {t.comments} ({formatCompactCount(post.commentsCount)})
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {activeTab === 'stylist' ? (
+          <StylistChatPanel
+            activeLook={post}
+            workspaceContext={workspaceContext}
+            messages={stylistMessages}
+            onMessagesChange={onStylistMessagesChange}
+            lang={lang}
+            theme={theme}
+            compact
+          />
+        ) : activeTab === 'pieces' ? (
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-blue-400/20">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold truncate">{post.authorHandle}</span>
+                  {creatorProfile && (
+                    <span className="text-xs text-sky-400 font-mono-tabular">
+                      · {formatCompactCount(creatorProfile.followersCount)}
+                    </span>
+                  )}
+                </div>
+                <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-sky-200/80'}`}>
+                  {creatorProfile?.bio || post.caption}
+                </p>
+              </div>
+              {!isOwnPost && (
+                <button
+                  type="button"
+                  onClick={() => onToggleFollow(post.authorId)}
+                  className={`shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                    isFollowing
+                      ? 'bg-blue-900/70 text-sky-200 border border-blue-400/35'
+                      : 'bg-gradient-to-r from-blue-600 to-rose-500 text-white hover:opacity-95'
+                  }`}
+                >
+                  {isFollowing ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  <span>{isFollowing ? t.followed : t.follow}</span>
+                </button>
+              )}
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold text-sky-400 mb-3">
+                {lang === 'en' ? 'Details, Services & Materials' : 'Détails, Offres & Matières'}
+              </h3>
+              {pieces.length > 0 ? (
+                <ul className="divide-y divide-blue-400/15">
+                  {pieces.map((piece, idx) => (
+                    <li key={`${piece.brand}-${idx}`} className="py-3 first:pt-0 last:pb-0">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className={`text-xs font-semibold ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
+                          {piece.brand}
+                        </span>
+                        <span className="text-xs font-mono-tabular text-sky-400 shrink-0">
+                          {piece.price}
+                        </span>
+                      </div>
+                      <p className="text-sm mt-0.5">{piece.item}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-sky-200/75'}`}>
+                  {lang === 'en' ? 'No additional details listed.' : 'Aucun détail supplémentaire renseigné.'}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-4 border-t border-blue-400/20 space-y-3">
+              <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
+                {post.caption}
+              </p>
+              {post.tags.length > 0 && (
+                <div className="flex items-center gap-3 flex-wrap text-xs text-rose-400">
+                  {post.tags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => {
+                        onSelectTag(tag);
+                        onClose();
+                      }}
+                      className="hover:underline transition-colors font-medium"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {post.contactWhatsapp && (
+              <div className="pt-4 border-t border-blue-400/20 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={`text-xs font-semibold ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
+                    WhatsApp
+                  </p>
+                  <p className="text-xs font-mono-tabular truncate mt-0.5">{post.contactWhatsapp}</p>
+                </div>
+                <a
+                  href={formatWhatsappLink(post.contactWhatsapp, post.category)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>{t.whatsappContact}</span>
+                </a>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+              {isLoadingComments ? (
+                <p className="text-xs text-sky-400 py-8 text-center">...</p>
+              ) : comments.length === 0 ? (
+                <div className="py-10 text-center space-y-2">
+                  <MessageCircle className="w-7 h-7 text-sky-400 mx-auto" strokeWidth={1.5} />
+                  <p className="text-sm">
+                    {lang === 'en' ? 'No comments yet' : 'Aucun commentaire pour le moment'}
+                  </p>
+                </div>
+              ) : (
+                comments.map((comment) => (
+                  <div key={comment.id} className="pb-3.5 border-b border-blue-400/15 last:border-none">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-xs font-semibold truncate">{comment.authorName}</span>
+                        <span className="text-xs text-rose-400 truncate">{comment.authorHandle}</span>
+                      </div>
+                      <span className="text-[11px] opacity-60 font-mono-tabular shrink-0">
+                        {new Date(comment.createdAtMs).toLocaleDateString(lang === 'en' ? 'en-US' : 'fr-FR', {
+                          day: '2-digit',
+                          month: 'short',
+                        })}
+                      </span>
+                    </div>
+                    <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
+                      {comment.text}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className={`p-4 border-t shrink-0 space-y-2.5 ${
+                isLight ? 'border-blue-100 bg-blue-50/50' : 'border-blue-400/20 bg-[#050E2A]'
+              }`}
+            >
+              {commentError && <p className="text-xs text-rose-400 leading-snug">{commentError}</p>}
+
+              {/* Quick Pro Comment Chips */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {(lang === 'en'
+                  ? ['Impressive work! 👏', 'Interested for collaboration 🤝', 'Love the music 🎵', 'WhatsApp details please 📲']
+                  : ['Superbe travail ! 👏', 'Intéressé(e) pour collaborer 🤝', 'J’adore la musique 🎵', 'Infos sur WhatsApp svp 📲']
+                ).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setCommentText(chip)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap border transition-colors ${
+                      isLight
+                        ? 'bg-white border-blue-200 text-slate-700 hover:border-rose-400'
+                        : 'bg-[#071436] border-blue-400/25 text-sky-200 hover:border-rose-400'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              {!isSignedIn && (
+                <div className="flex items-center justify-between gap-2 text-[11px] opacity-80">
+                  <span>
+                    {lang === 'en'
+                      ? 'Commenting in studio mode'
+                      : 'Commentaire instantané activé'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onRequireAuth}
+                    className="text-blue-400 hover:underline font-medium"
+                  >
+                    {t.enterGoogle}
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  autoFocus
+                  value={commentText}
+                  maxLength={FIELD_LIMITS.commentMax}
+                  onChange={(e) => {
+                    setCommentText(e.target.value);
+                    if (commentError) setCommentError(null);
+                  }}
+                  placeholder={lang === 'en' ? 'Write a comment...' : 'Écrire un commentaire...'}
+                  className={`flex-1 min-w-0 border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-400 ${
+                    isLight
+                      ? 'bg-white border-blue-200 text-slate-900 placeholder:text-slate-400'
+                      : 'bg-[#040D28] border-blue-400/25 text-white placeholder:text-sky-200/40'
+                  }`}
+                />
+                <button
+                  type="submit"
+                  disabled={isSending || !commentText.trim()}
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 disabled:opacity-40 text-white flex items-center justify-center transition-opacity shrink-0"
+                  aria-label="Send"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}

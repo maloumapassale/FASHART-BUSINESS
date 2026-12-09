@@ -1,0 +1,6 @@
+{
+  "name": "MALENA AI",
+  "description": "Plateforme vidéo verticale dédiée exclusivement à la mode, aux looks éditoriaux, au streetwear et aux tendances défilés.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
