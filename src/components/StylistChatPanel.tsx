@@ -175,7 +175,7 @@ export function StylistChatPanel({
         </div>
       )}
 
-      <div className={`flex-1 overflow-y-auto px-4 py-4 space-y-4 ${compact ? '' : 'max-w-3xl w-full mx-auto'}`}>
+      <div className={`flex-1 overflow-y-auto px-4 py-4 space-y-4 ${compact ? '' : 'w-full sm:px-8'}`}>
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -234,7 +234,7 @@ export function StylistChatPanel({
       <div
         className={`p-3.5 border-t shrink-0 space-y-2.5 ${
           isLight ? 'border-blue-100 bg-blue-50/50' : 'border-blue-400/20 bg-[#050E2A]'
-        } ${compact ? '' : 'max-w-3xl w-full mx-auto border-x border-b rounded-b-2xl mb-4'}`}
+        } ${compact ? '' : 'w-full sm:px-8'}`}
       >
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {quickPrompts.map((prompt) => (

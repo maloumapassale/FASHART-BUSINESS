@@ -11,9 +11,16 @@ import {
   serializeOutfitPieces,
   validateFashionTopic,
 } from '../types/fashion';
+import { ALL_DOMAIN_FAMILIES } from '../data/domainsDirectory';
 import { CreatePostInput } from '../services/fashionService';
 import { AppLang, AppTheme, AUDIO_PRESETS, getCategoryLabel, UI_COPY } from '../i18n/translations';
 import { FloralCorner } from './FloralFrame';
+import worldParisCoutureImg from '../assets/images/world_paris_couture_1796823224931.jpg';
+import worldNewYorkFinanceImg from '../assets/images/world_newyork_finance_1796823225666.jpg';
+import worldTokyoNeonArtImg from '../assets/images/world_tokyo_neon_art_1796823226291.jpg';
+import worldDubaiArchitectureImg from '../assets/images/world_dubai_architecture_1796823226467.jpg';
+import worldGizaPyramidsImg from '../assets/images/world_giza_pyramids_1796823227291.jpg';
+import worldLouvreArtImg from '../assets/images/world_louvre_art_1796823227932.jpg';
 
 interface MediaPreset {
   label: string;
@@ -24,15 +31,15 @@ interface MediaPreset {
 const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
   'Mode & Stylisme': [
     { label: 'Stylisme Raphia (Yaoundé)', url: '/assets/videos/video_afrique_stylisme_raphia.mp4', type: 'video' },
-    { label: 'Photo Stylisme Imane / Kente', url: '/src/assets/images/afrique_stylisme_imane_raphia_1796803731128.jpg', type: 'image' },
+    { label: 'Paris Tour Eiffel Couture', url: worldParisCoutureImg, type: 'image' },
   ],
   'Danse & Arts Vivants': [
     { label: 'Danse de l’Art (Dakar)', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
     { label: 'Photo Danse Contemporaine', url: '/src/assets/images/afrique_danse_art_contemporain_1796803729637.jpg', type: 'image' },
   ],
   'Haute Couture': [
+    { label: 'Paris Tour Eiffel Couture', url: worldParisCoutureImg, type: 'image' },
     { label: 'Haute Couture Raphia', url: '/assets/videos/video_afrique_stylisme_raphia.mp4', type: 'video' },
-    { label: 'Photo Moulage Kente', url: '/src/assets/images/afrique_stylisme_imane_raphia_1796803731128.jpg', type: 'image' },
   ],
   'Tissage & Textile': [
     { label: 'Tissage Kente (Accra)', url: '/assets/videos/video_afrique_tissage_kente.mp4', type: 'video' },
@@ -43,104 +50,104 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Photo Patronage (N&B)', url: '/src/assets/images/bw_modeliste_couture_jour_1796740841712.jpg', type: 'image' },
   ],
   Peinture: [
+    { label: 'Musée du Louvre (Paris)', url: worldLouvreArtImg, type: 'image' },
     { label: 'Peinture Kinshasa', url: '/assets/videos/video_afrique_peinture_kinshasa.mp4', type: 'video' },
-    { label: 'Photo Atelier Kinshasa', url: '/src/assets/images/afrique_peinture_atelier_kinshasa_1796803731158.jpg', type: 'image' },
   ],
   Sculpture: [
+    { label: 'Pyramides de Gizeh & Sphinx', url: worldGizaPyramidsImg, type: 'image' },
     { label: 'Sculpture Terre (N&B)', url: '/assets/videos/video_afrique_sculpture_terre.mp4', type: 'video' },
-    { label: 'Photo Sculpteur Cuivre', url: '/src/assets/images/afrique_sculpture_metal_terre_1796803731957.jpg', type: 'image' },
   ],
   Photographie: [
     { label: 'Portrait N&B (Abidjan)', url: '/assets/videos/video_afrique_photo_portrait.mp4', type: 'video' },
-    { label: 'Photo Argentique N&B', url: '/src/assets/images/afrique_photographie_noire_portrait_1796803731715.jpg', type: 'image' },
+    { label: 'Pyramides de Gizeh (Égypte)', url: worldGizaPyramidsImg, type: 'image' },
   ],
   'Céramique & Artisanat': [
     { label: 'Atelier Céramique', url: '/assets/videos/video_ceramique_atelier.mp4', type: 'video' },
     { label: 'Photo Grès Lapis', url: '/src/assets/images/art_ceramique_design_1796740442494.jpg', type: 'image' },
   ],
   'Illustration & Dessin': [
+    { label: 'Musée du Louvre (Paris)', url: worldLouvreArtImg, type: 'image' },
     { label: 'Atelier Kinshasa', url: '/assets/videos/video_afrique_peinture_kinshasa.mp4', type: 'video' },
-    { label: 'Croquis Atelier', url: '/assets/videos/video_illustration_atelier.mp4', type: 'video' },
   ],
   'Musique & Performance': [
     { label: 'Danse & Scène Live', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
-    { label: 'Photo Scène Dakar', url: '/src/assets/images/afrique_danse_art_contemporain_1796803729637.jpg', type: 'image' },
+    { label: 'Tokyo Shibuya Néon', url: worldTokyoNeonArtImg, type: 'image' },
   ],
   'Architecture & Scénographie': [
+    { label: 'Dubaï Burj Khalifa', url: worldDubaiArchitectureImg, type: 'image' },
     { label: 'Maquette & Bureau Abidjan', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
-    { label: 'Scénographie Raphia', url: '/assets/videos/video_afrique_stylisme_raphia.mp4', type: 'video' },
   ],
   'Cinéma & Vidéo Art': [
     { label: 'Vidéo Portrait N&B', url: '/assets/videos/video_afrique_photo_portrait.mp4', type: 'video' },
-    { label: 'Vidéo Danse de l’Art', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
+    { label: 'Tokyo Digital Light Art', url: worldTokyoNeonArtImg, type: 'image' },
   ],
   'Joaillerie & Orfèvrerie': [
+    { label: 'Paris Tour Eiffel Or', url: worldParisCoutureImg, type: 'image' },
     { label: 'Showroom Or & Cuir', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
-    { label: 'Bronze Cire Perdue', url: '/assets/videos/video_design_objet.mp4', type: 'video' },
   ],
   Streetwear: [
+    { label: 'Tokyo Shibuya Néon', url: worldTokyoNeonArtImg, type: 'image' },
     { label: 'Textile Accra / Lagos', url: '/assets/videos/video_afrique_tissage_kente.mp4', type: 'video' },
-    { label: 'Photo Kente Urbain', url: '/src/assets/images/afrique_tissage_kente_atelier_1796803731580.jpg', type: 'image' },
   ],
   'Design & Objets': [
+    { label: 'Pyramide du Louvre', url: worldLouvreArtImg, type: 'image' },
     { label: 'Bronze & Cire Perdue', url: '/assets/videos/video_design_objet.mp4', type: 'video' },
-    { label: 'Photo Sculpture Bronze', url: '/src/assets/images/art_sculpture_bronze_1796740441797.jpg', type: 'image' },
   ],
   'Commerce & E-commerce': [
     { label: 'Showroom Commerce Dakar', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
-    { label: 'Photo Showroom Export', url: '/src/assets/images/afrique_business_commerce_showroom_1796805214618.jpg', type: 'image' },
+    { label: 'Manhattan Business (NY)', url: worldNewYorkFinanceImg, type: 'image' },
   ],
   'Finance & Investissement': [
+    { label: 'Manhattan Wall Street (NY)', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Hub Finance & Tech', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
-    { label: 'Photo Bureau Projets', url: '/src/assets/images/afrique_business_tech_lagos_1796805214367.jpg', type: 'image' },
   ],
   'Technologie & IA': [
+    { label: 'Tokyo Shibuya Digital IA', url: worldTokyoNeonArtImg, type: 'image' },
     { label: 'Lagos Innovation Hub', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
-    { label: 'Photo Startup Tech', url: '/src/assets/images/afrique_business_tech_lagos_1796805214367.jpg', type: 'image' },
   ],
   'Immobilier & Construction': [
+    { label: 'Dubaï Burj Khalifa Skyline', url: worldDubaiArchitectureImg, type: 'image' },
     { label: 'Maquette Immo Abidjan', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
-    { label: 'Photo Architecture', url: '/src/assets/images/afrique_business_architecture_immobilier_1796805215448.jpg', type: 'image' },
   ],
   'Agroalimentaire & Agriculture': [
     { label: 'Commerce & Produits', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
     { label: 'Photo Showroom Dakar', url: '/src/assets/images/afrique_business_commerce_showroom_1796805214618.jpg', type: 'image' },
   ],
   'Marketing & Publicité': [
+    { label: 'Tokyo Shibuya Écrans', url: worldTokyoNeonArtImg, type: 'image' },
     { label: 'Studio Création & Pub', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
-    { label: 'Photo Agence Créative', url: '/src/assets/images/afrique_business_tech_lagos_1796805214367.jpg', type: 'image' },
   ],
   'Industrie & Logistique': [
+    { label: 'New York Global Trade', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Bureau Projets & Plans', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
-    { label: 'Export & Distribution', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
   ],
   'Tourisme & Hôtellerie': [
-    { label: 'Côte & Arts Vivants', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
-    { label: 'Architecture & Accueil', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
+    { label: 'Pyramides de Gizeh (Égypte)', url: worldGizaPyramidsImg, type: 'image' },
+    { label: 'Dubaï Skyline Luxe', url: worldDubaiArchitectureImg, type: 'image' },
   ],
   'Santé & Bien-être': [
     { label: 'Équipe Innovation', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
     { label: 'Mouvement & Bien-être', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
   ],
   'Éducation & Formation': [
+    { label: 'Musée du Louvre (Paris)', url: worldLouvreArtImg, type: 'image' },
     { label: 'Atelier Formation', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
-    { label: 'Photo Transmission', url: '/src/assets/images/afrique_business_tech_lagos_1796805214367.jpg', type: 'image' },
   ],
   'Énergie & Environnement': [
+    { label: 'Dubaï Architecture Future', url: worldDubaiArchitectureImg, type: 'image' },
     { label: 'Éco-Construction', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
-    { label: 'Innovation Durable', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
   ],
   'Médias & Communication': [
+    { label: 'Manhattan Skyline (NY)', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Portrait Studio N&B', url: '/assets/videos/video_afrique_photo_portrait.mp4', type: 'video' },
-    { label: 'Studio Digital', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
   ],
   'Conseil & Management': [
+    { label: 'New York Corporate', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Direction & Projets', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
-    { label: 'Collaboration Tech', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
   ],
   'Artisanat Commercial & Export': [
     { label: 'Showroom Export Dakar', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
-    { label: 'Tissage Kente Export', url: '/assets/videos/video_afrique_tissage_kente.mp4', type: 'video' },
+    { label: 'Paris Tour Eiffel Couture', url: worldParisCoutureImg, type: 'image' },
   ],
 };
 
@@ -171,6 +178,7 @@ export function PublishLookModal({
   const isLight = theme === 'light';
 
   const [category, setCategory] = useState<FashionCategory>(defaultCategory);
+  const [specialty, setSpecialty] = useState<string>('');
   const [mediaType, setMediaType] = useState<'image' | 'video'>('video');
   const [mediaUrl, setMediaUrl] = useState(DOMAIN_VIDEO_PRESETS[defaultCategory][0].url);
   const [musicUrl, setMusicUrl] = useState<string>(AUDIO_PRESETS[0].url);
@@ -324,11 +332,13 @@ export function PublishLookModal({
       return;
     }
 
-    const tags = tagsRaw
-      .split(/[\s,]+/)
-      .map((tag) => tag.replace(/^#/, '').trim())
-      .filter(Boolean)
-      .slice(0, FIELD_LIMITS.tagsMaxCount);
+    const tags = [
+      ...(specialty.trim() ? [specialty.trim().slice(0, FIELD_LIMITS.tagMaxLen)] : []),
+      ...tagsRaw
+        .split(/[\s,]+/)
+        .map((tag) => tag.replace(/^#/, '').trim())
+        .filter(Boolean),
+    ].slice(0, FIELD_LIMITS.tagsMaxCount);
 
     setSubmitting(true);
     try {
@@ -338,7 +348,7 @@ export function PublishLookModal({
         authorHandle,
         caption: caption.trim(),
         category,
-        season,
+        season: (specialty.trim() || season).slice(0, FIELD_LIMITS.seasonMax),
         city,
         soundTitle: soundTitle.trim() || 'Ambiance Studio',
         musicUrl: musicUrl.trim(),
@@ -663,10 +673,10 @@ export function PublishLookModal({
                 )}
               </div>
 
-              {/* Domain, City & Series */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Domain, Exact Specialty (430+ Arts & Business) & City */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className={`space-y-1 text-xs ${labelText}`}>
-                  <span>{lang === 'en' ? 'Art or Business' : 'Domaine Art / Business'}</span>
+                  <span>{lang === 'en' ? 'Art or Business Sector' : 'Pôle Art / Business'}</span>
                   <select
                     value={category}
                     onChange={(e) => handleCategoryChange(e.target.value as FashionCategory)}
@@ -689,6 +699,41 @@ export function PublishLookModal({
                   </select>
                 </label>
 
+                <label className={`space-y-1 text-xs ${labelText}`}>
+                  <span>
+                    {lang === 'en' ? 'Exact Specialty (All Arts & Business)' : 'Spécialité exacte (Tous Arts & Business)'}
+                  </span>
+                  <select
+                    value={specialty}
+                    onChange={(e) => {
+                      const nextSpec = e.target.value;
+                      setSpecialty(nextSpec);
+                      const matchedFam = ALL_DOMAIN_FAMILIES.find((f) =>
+                        f.specialties.includes(nextSpec),
+                      );
+                      if (matchedFam) {
+                        handleCategoryChange(matchedFam.coreCategory);
+                      }
+                    }}
+                    className={`w-full border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-400 ${inputSurface}`}
+                  >
+                    <option value="">
+                      {lang === 'en' ? '— Optional: pick exact specialty —' : '— Choisir une spécialité précise —'}
+                    </option>
+                    {ALL_DOMAIN_FAMILIES.map((fam) => (
+                      <optgroup key={fam.id} label={lang === 'en' ? fam.titleEn : fam.titleFr}>
+                        {fam.specialties.map((spec) => (
+                          <option key={`${fam.id}_${spec}`} value={spec}>
+                            {spec}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className={`space-y-1 text-xs ${labelText}`}>
                   <span>{lang === 'en' ? 'City' : 'Ville'}</span>
                   <select

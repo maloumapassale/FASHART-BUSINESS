@@ -61,6 +61,7 @@ export const FASHION_CITIES = [
   'New York',
   'Dubaï',
   'Tokyo',
+  'Le Caire',
 ] as const;
 
 export const FASHION_SEASONS = [

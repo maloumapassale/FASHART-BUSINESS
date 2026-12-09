@@ -121,6 +121,90 @@
   animation-play-state: paused;
 }
 
+@keyframes magicTravelZoom {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  55% {
+    transform: scale(1.28);
+    opacity: 1;
+    filter: brightness(1.22);
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+    filter: brightness(1.65);
+  }
+}
+
+@keyframes magicPortalRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes magicFlashBloom {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+@keyframes magicPageArrive {
+  0% {
+    transform: scale(0.91);
+    opacity: 0.25;
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes magicStarFlare {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+}
+
+@keyframes magicStarHalo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
 .animate-aurora-one {
   animation: auroraDriftOne 18s ease-in-out infinite;
 }
@@ -133,12 +217,49 @@
   animation: sparkleTwinkle 2.6s ease-in-out infinite;
 }
 
+.animate-magic-star-flare {
+  animation: magicStarFlare 2.8s ease-in-out infinite;
+}
+
+.animate-magic-star-halo {
+  animation: magicStarHalo 2.4s ease-in-out infinite;
+}
+
+.animate-magic-travel {
+  transform-origin: center center;
+  animation: magicTravelZoom 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-magic-ring {
+  animation: magicPortalRing 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-magic-ring-delay {
+  animation: magicPortalRing 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+}
+
+.animate-magic-flash {
+  animation: magicFlashBloom 0.78s ease-out forwards;
+}
+
+.animate-magic-arrive {
+  transform-origin: center center;
+  animation: magicPageArrive 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
   .animate-spin-disc,
   .animate-aurora-one,
   .animate-aurora-two,
-  .animate-sparkle {
+  .animate-sparkle,
+  .animate-magic-star-flare,
+  .animate-magic-star-halo,
+  .animate-magic-travel,
+  .animate-magic-ring,
+  .animate-magic-ring-delay,
+  .animate-magic-flash,
+  .animate-magic-arrive {
     animation: none !important;
   }
 }

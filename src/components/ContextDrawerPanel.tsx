@@ -1,5 +1,5 @@
-import { FormEvent, useState } from 'react';
-import { Bot, Check, MessageCircle, MessageSquare, Plus, Send, Shirt, X } from 'lucide-react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Bot, Check, MessageCircle, Plus, Send, Shirt, X } from 'lucide-react';
 import {
   FashionComment,
   FashionPost,
@@ -64,6 +64,17 @@ export function ContextDrawerPanel({
   const [commentText, setCommentText] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const commentInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen && activeTab === 'comments') {
+      const timer = window.setTimeout(() => {
+        commentInputRef.current?.focus();
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [isOpen, activeTab, post?.id]);
 
   if (!post || !isOpen) return null;
 
@@ -101,7 +112,7 @@ export function ContextDrawerPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#020716]/75 backdrop-blur-sm flex items-end lg:items-stretch justify-center lg:justify-end"
+      className="fixed inset-0 z-[60] bg-[#020716]/75 backdrop-blur-sm flex items-end lg:items-stretch justify-center lg:justify-end"
       onClick={onClose}
     >
       <aside
@@ -296,9 +307,11 @@ export function ContextDrawerPanel({
                   href={formatWhatsappLink(post.contactWhatsapp, post.category)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#128C7E] via-[#25D366] to-emerald-500 border border-emerald-200/50 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-[0_0_16px_rgba(37,211,102,0.45)]"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
+                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-white" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1.01-.33-1.74-.64-3.06-1.32-5.06-4.41-5.21-4.61-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.12.08.73-.16 1.41z" />
+                  </svg>
                   <span>{t.whatsappContact}</span>
                 </a>
               </div>
@@ -341,7 +354,7 @@ export function ContextDrawerPanel({
 
             <form
               onSubmit={handleSubmit}
-              className={`p-4 border-t shrink-0 space-y-2.5 ${
+              className={`p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t shrink-0 space-y-2.5 ${
                 isLight ? 'border-blue-100 bg-blue-50/50' : 'border-blue-400/20 bg-[#050E2A]'
               }`}
             >
@@ -356,7 +369,10 @@ export function ContextDrawerPanel({
                   <button
                     key={chip}
                     type="button"
-                    onClick={() => setCommentText(chip)}
+                    onClick={() => {
+                      setCommentText(chip);
+                      commentInputRef.current?.focus();
+                    }}
                     className={`px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap border transition-colors ${
                       isLight
                         ? 'bg-white border-blue-200 text-slate-700 hover:border-rose-400'
@@ -387,8 +403,8 @@ export function ContextDrawerPanel({
 
               <div className="flex items-center gap-2">
                 <input
+                  ref={commentInputRef}
                   type="text"
-                  autoFocus
                   value={commentText}
                   maxLength={FIELD_LIMITS.commentMax}
                   onChange={(e) => {
@@ -405,7 +421,7 @@ export function ContextDrawerPanel({
                 <button
                   type="submit"
                   disabled={isSending || !commentText.trim()}
-                  className="min-h-[44px] min-w-[44px] rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 disabled:opacity-40 text-white flex items-center justify-center transition-opacity shrink-0"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 disabled:opacity-40 text-white flex items-center justify-center transition-opacity shrink-0 cursor-pointer"
                   aria-label="Send"
                 >
                   <Send className="w-4 h-4" />

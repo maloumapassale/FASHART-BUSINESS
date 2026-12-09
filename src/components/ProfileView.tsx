@@ -57,7 +57,9 @@ export function ProfileView({
   const [bio, setBio] = useState(userProfile?.bio || '');
   const [saving, setSaving] = useState(false);
 
-  const myPosts = userProfile ? allPosts.filter((p) => p.authorId === userProfile.uid) : [];
+  const myPosts = userProfile
+    ? allPosts.filter((p) => p.authorId === userProfile.uid || p.authorId === 'local_creator')
+    : allPosts.filter((p) => p.authorId === 'local_creator');
   const savedPosts = allPosts.filter((p) => bookmarkedIds.has(p.id));
   const likedPosts = allPosts.filter((p) => likedIds.has(p.id));
 
@@ -86,11 +88,11 @@ export function ProfileView({
 
   return (
     <section
-      className={`flex-1 h-full overflow-y-auto px-4 sm:px-8 pt-6 pb-24 ${
+      className={`flex-1 h-full w-full overflow-y-auto px-4 sm:px-8 pt-6 pb-24 ${
         isLight ? 'bg-[#F4F7FF] text-slate-900' : 'bg-[#03091B] text-white'
       }`}
     >
-      <div className="max-w-5xl mx-auto space-y-8">
+      <div className="w-full space-y-8">
         {mode === 'saved' ? (
           <div className="border-b border-blue-400/20 pb-6 flex items-end justify-between gap-4">
             <div>
@@ -115,9 +117,9 @@ export function ProfileView({
             <FloralCorner position="bottom-right" />
             <div className="flex items-start gap-4 max-w-lg">
               <img
-                src="/assets/aistudio/sert_98dabe28.png"
+                src="/assets/fashart_business_logo.jpg"
                 alt="FASHART BUSINESS"
-                className="w-16 h-16 rounded-2xl bg-white p-1.5 object-contain shrink-0 border border-blue-400/30"
+                className="w-16 h-16 rounded-2xl bg-white p-1 object-contain shrink-0 border border-blue-400/30"
               />
               <div className="space-y-2">
                 <div className={`flex items-center gap-2 text-xs font-medium ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
@@ -365,7 +367,7 @@ export function ProfileView({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
             {displayedPosts.map((post) => (
               <button
                 key={post.id}

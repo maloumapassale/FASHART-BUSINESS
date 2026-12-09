@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,16 +8,18 @@ import {
   LogIn,
   Moon,
   Palette,
+  Search,
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { FashionCategory } from '../types/fashion';
 import {
-  ART_CATEGORIES,
-  BUSINESS_CATEGORIES,
-  FashionCategory,
-  getCategoryUniverse,
-} from '../types/fashion';
-import { AppLang, AppTheme, getCategoryLabel, UI_COPY } from '../i18n/translations';
+  ART_DOMAIN_FAMILIES,
+  BUSINESS_DOMAIN_FAMILIES,
+  TOTAL_ART_SPECIALTIES,
+  TOTAL_BUSINESS_SPECIALTIES,
+} from '../data/domainsDirectory';
+import { AppLang, AppTheme, UI_COPY } from '../i18n/translations';
 
 interface WelcomeChoiceOverlayProps {
   isOpen: boolean;
@@ -29,226 +31,10 @@ interface WelcomeChoiceOverlayProps {
   onChooseVisitor: () => void;
   onChooseWorkspace: (config: {
     category: FashionCategory;
+    specialty: string;
     studioName: string;
     connectGoogle: boolean;
   }) => Promise<void>;
-}
-
-function FoliageBranch({ side, isLight }: { side: 'left' | 'right'; isLight: boolean }) {
-  const strokeColor = isLight ? '#1d4ed8' : '#60a5fa';
-  const accentColor = isLight ? '#e11d48' : '#fb7185';
-  return (
-    <svg
-      viewBox="0 0 96 220"
-      aria-hidden="true"
-      className={`w-14 sm:w-20 h-44 sm:h-52 pointer-events-none select-none opacity-80 ${
-        side === 'right' ? '-scale-x-100' : ''
-      }`}
-    >
-      <path
-        d="M84 205 C58 158 52 96 28 24"
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      {/* Upper leaves */}
-      <path
-        d="M42 62 C18 46 8 28 14 14 C32 22 44 40 42 62 Z"
-        fill={strokeColor}
-        fillOpacity="0.16"
-        stroke={strokeColor}
-        strokeWidth="1.6"
-      />
-      <path
-        d="M48 82 C72 68 86 52 84 34 C66 40 50 58 48 82 Z"
-        fill={accentColor}
-        fillOpacity="0.15"
-        stroke={accentColor}
-        strokeWidth="1.5"
-      />
-      {/* Mid leaves */}
-      <path
-        d="M52 108 C24 94 10 74 12 56 C34 66 48 84 52 108 Z"
-        fill={strokeColor}
-        fillOpacity="0.18"
-        stroke={strokeColor}
-        strokeWidth="1.6"
-      />
-      <path
-        d="M58 130 C82 118 92 100 90 84 C70 90 58 108 58 130 Z"
-        fill={strokeColor}
-        fillOpacity="0.14"
-        stroke={strokeColor}
-        strokeWidth="1.5"
-      />
-      {/* Lower leaves */}
-      <path
-        d="M64 156 C36 144 18 128 18 108 C42 116 56 134 64 156 Z"
-        fill={accentColor}
-        fillOpacity="0.16"
-        stroke={accentColor}
-        strokeWidth="1.5"
-      />
-      <circle cx="24" cy="36" r="2.5" fill="#fbbf24" />
-      <circle cx="72" cy="54" r="2" fill="#fbbf24" />
-    </svg>
-  );
-}
-
-function CharismaticBoyIllustration({ isLight }: { isLight: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 150 165"
-      aria-hidden="true"
-      className="w-24 h-28 sm:w-32 sm:h-36 drop-shadow-[0_10px_22px_rgba(37,99,235,0.32)] select-none"
-    >
-      <defs>
-        <linearGradient id="boyJacket" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1d4ed8" />
-          <stop offset="100%" stopColor="#0f172a" />
-        </linearGradient>
-      </defs>
-      {/* Subtle golden glow circle */}
-      <circle
-        cx="68"
-        cy="100"
-        r="52"
-        fill={isLight ? '#dbeafe' : '#1e3a8a'}
-        fillOpacity={isLight ? '0.65' : '0.32'}
-      />
-      {/* Waving Raised Arm */}
-      <path
-        d="M100 96 C116 84 124 66 122 44"
-        fill="none"
-        stroke="url(#boyJacket)"
-        strokeWidth="16"
-        strokeLinecap="round"
-      />
-      {/* Waving Hand */}
-      <circle cx="122" cy="39" r="9" fill="#5c3422" />
-      <path
-        d="M117 34 L115 26 M121 33 L121 24 M126 34 L128 26 M129 37 L133 32"
-        stroke="#5c3422"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      {/* Sparkles around waving hand */}
-      <path d="M135 20 L137 25 L142 27 L137 29 L135 34 L133 29 L128 27 L133 25 Z" fill="#fbbf24" />
-      {/* Relaxed Left Arm */}
-      <path
-        d="M36 98 C24 114 22 132 25 148"
-        fill="none"
-        stroke="url(#boyJacket)"
-        strokeWidth="15"
-        strokeLinecap="round"
-      />
-      {/* Torso / Stylish Open Jacket + Crisp Shirt + Gold Chain */}
-      <path d="M35 94 C38 82 50 78 68 78 C86 78 98 82 101 94 L104 162 L32 162 Z" fill="url(#boyJacket)" />
-      <path d="M56 79 L68 135 L80 79 Z" fill="#f8fafc" />
-      <path d="M58 84 Q68 100 78 84" fill="none" stroke="#fbbf24" strokeWidth="2.4" />
-      {/* Jacket Lapels in Rose Accent */}
-      <path d="M52 80 L61 116 L46 105 Z" fill="#f43f5e" fillOpacity="0.85" />
-      <path d="M84 80 L75 116 L90 105 Z" fill="#f43f5e" fillOpacity="0.85" />
-      {/* Neck */}
-      <rect x="61" y="64" width="14" height="17" rx="6" fill="#5c3422" />
-      {/* Head & Fade Hair */}
-      <ellipse cx="68" cy="46" rx="22" ry="24" fill="#6b3d28" />
-      <path
-        d="M46 42 C46 21 56 15 68 15 C80 15 90 21 90 42 C87 30 78 27 68 27 C58 27 49 30 46 42 Z"
-        fill="#111827"
-      />
-      {/* Confident Eyes, Brows & Bright Smile */}
-      <path d="M55 41 Q60 38 64 41" fill="none" stroke="#111827" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M72 41 Q76 38 81 41" fill="none" stroke="#111827" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="59.5" cy="46" r="2.4" fill="#111827" />
-      <circle cx="76.5" cy="46" r="2.4" fill="#111827" />
-      <circle cx="60.3" cy="45.2" r="0.8" fill="#ffffff" />
-      <circle cx="77.3" cy="45.2" r="0.8" fill="#ffffff" />
-      <path d="M58 55 Q68 63 78 55 Z" fill="#ffffff" />
-      {/* Stylish Gold Watch */}
-      <rect x="116" y="51" width="11" height="5" rx="2" fill="#fbbf24" />
-    </svg>
-  );
-}
-
-function CharismaticGirlIllustration({ isLight }: { isLight: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 150 165"
-      aria-hidden="true"
-      className="w-24 h-28 sm:w-32 sm:h-36 drop-shadow-[0_10px_22px_rgba(236,72,153,0.3)] select-none"
-    >
-      <defs>
-        <linearGradient id="girlDress" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ec4899" />
-          <stop offset="55%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#1e1b4b" />
-        </linearGradient>
-      </defs>
-      {/* Aura backdrop */}
-      <circle
-        cx="80"
-        cy="100"
-        r="52"
-        fill={isLight ? '#fce7f3' : '#831843'}
-        fillOpacity={isLight ? '0.7' : '0.28'}
-      />
-      {/* Flowing High Ponytail & Braids */}
-      <path
-        d="M94 24 C118 20 128 42 120 66 C113 50 104 42 93 40 Z"
-        fill="#111827"
-      />
-      <circle cx="93" cy="25" r="7" fill="#fbbf24" />
-      {/* Left Hand on Hip Pose */}
-      <path
-        d="M52 94 L34 114 L52 128"
-        fill="none"
-        stroke="#5c3422"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Right Elegant Arm */}
-      <path
-        d="M104 94 C118 112 118 134 110 150"
-        fill="none"
-        stroke="#5c3422"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      {/* Sculpted Fashion Silhouette Dress */}
-      <path
-        d="M54 84 C62 80 94 80 102 84 L94 112 L109 162 L47 162 L62 112 Z"
-        fill="url(#girlDress)"
-      />
-      {/* Golden Belt Accent */}
-      <rect x="61" y="109" width="34" height="5.5" rx="2.5" fill="#fbbf24" />
-      {/* Neck & Collarbone */}
-      <rect x="72" y="65" width="12" height="17" rx="5" fill="#5c3422" />
-      {/* Gold Choker */}
-      <path d="M71 75 Q78 78 85 75" fill="none" stroke="#fbbf24" strokeWidth="2.5" />
-      {/* Head & Hairline */}
-      <ellipse cx="78" cy="46" rx="20" ry="23" fill="#6b3d28" />
-      <path
-        d="M58 44 C58 22 68 17 78 17 C88 17 98 22 98 44 C94 31 85 28 78 28 C71 28 62 31 58 44 Z"
-        fill="#111827"
-      />
-      {/* Gold Hoop Earrings */}
-      <circle cx="57" cy="53" r="6" fill="none" stroke="#fbbf24" strokeWidth="2.3" />
-      <circle cx="99" cy="53" r="6" fill="none" stroke="#fbbf24" strokeWidth="2.3" />
-      {/* Expressive Lashes & Radiant Smile */}
-      <path d="M66 42 Q70 39 74 42" fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round" />
-      <path d="M82 42 Q86 39 90 42" fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="70" cy="46" r="2.3" fill="#111827" />
-      <circle cx="86" cy="46" r="2.3" fill="#111827" />
-      <circle cx="70.8" cy="45.2" r="0.8" fill="#ffffff" />
-      <circle cx="86.8" cy="45.2" r="0.8" fill="#ffffff" />
-      <path d="M70 55 Q78 62 86 55 Z" fill="#ffffff" />
-      {/* Sparkle Accent */}
-      <path d="M24 44 L26 49 L31 51 L26 53 L24 58 L22 53 L17 51 L22 49 Z" fill="#fbbf24" />
-    </svg>
-  );
 }
 
 export function WelcomeChoiceOverlay({
@@ -263,24 +49,67 @@ export function WelcomeChoiceOverlay({
 }: WelcomeChoiceOverlayProps) {
   const [step, setStep] = useState<'choice' | 'workspace-setup'>('choice');
   const [universeTab, setUniverseTab] = useState<'art' | 'business'>('art');
+  const [selectedFamilyId, setSelectedFamilyId] = useState<string>(ART_DOMAIN_FAMILIES[4].id);
   const [selectedCategory, setSelectedCategory] = useState<FashionCategory>('Mode & Stylisme');
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string>('Stylisme');
+  const [domainSearch, setDomainSearch] = useState('');
   const [studioName, setStudioName] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [isTraveling, setIsTraveling] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsTraveling(false);
+    }
+  }, [isOpen]);
+
+  const activeFamilies = universeTab === 'art' ? ART_DOMAIN_FAMILIES : BUSINESS_DOMAIN_FAMILIES;
+
+  const visibleSpecialtyEntries = useMemo(() => {
+    const q = domainSearch.trim().toLowerCase();
+    if (q) {
+      return activeFamilies.flatMap((fam) =>
+        fam.specialties
+          .filter(
+            (spec) =>
+              spec.toLowerCase().includes(q) ||
+              fam.titleFr.toLowerCase().includes(q) ||
+              fam.titleEn.toLowerCase().includes(q),
+          )
+          .map((spec) => ({ fam, spec })),
+      );
+    }
+    const fam = activeFamilies.find((f) => f.id === selectedFamilyId) || activeFamilies[0];
+    return fam.specialties.map((spec) => ({ fam, spec }));
+  }, [activeFamilies, domainSearch, selectedFamilyId]);
 
   if (!isOpen) return null;
 
   const isLight = theme === 'light';
   const t = UI_COPY[lang];
-  const visibleDomains = universeTab === 'art' ? ART_CATEGORIES : BUSINESS_CATEGORIES;
+
+  const triggerMagicStart = () => {
+    if (isTraveling || submitting) return;
+    setIsTraveling(true);
+    window.setTimeout(() => {
+      onChooseVisitor();
+    }, 680);
+  };
 
   const handleConfirmWorkspace = async (connectGoogle: boolean) => {
+    if (isTraveling || submitting) return;
     setSubmitting(true);
+    setIsTraveling(true);
     try {
+      await new Promise((resolve) => window.setTimeout(resolve, 680));
       await onChooseWorkspace({
         category: selectedCategory,
+        specialty: selectedSpecialty,
         studioName: studioName.trim(),
         connectGoogle,
       });
+    } catch {
+      setIsTraveling(false);
     } finally {
       setSubmitting(false);
     }
@@ -288,7 +117,7 @@ export function WelcomeChoiceOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-y-auto flex flex-col justify-between transition-colors ${
+      className={`fixed inset-0 z-50 overflow-hidden flex flex-col justify-between transition-colors ${
         isLight
           ? 'bg-gradient-to-br from-[#f8faff] via-[#eef4ff] to-[#fff1f6] text-slate-900'
           : 'bg-gradient-to-br from-[#020617] via-[#07153a] to-[#1d0b2b] text-white'
@@ -297,13 +126,38 @@ export function WelcomeChoiceOverlay({
       aria-modal="true"
       aria-labelledby="welcome-choice-title"
     >
-      {/* Top Bar: FR/EN + Light/Dark on Left, "Passale [P]" Badge on Right (matching sketch 1) */}
-      <div className="relative z-20 flex items-center justify-between px-4 sm:px-8 pt-4 shrink-0">
+      {/* Magical Center-Zoom Travel Portal Overlay */}
+      {isTraveling && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        >
+          {/* Radiant Core Expanding Bloom */}
+          <div className="animate-magic-flash absolute top-1/2 left-1/2 w-[55vmax] h-[55vmax] rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.95)_0%,_rgba(251,191,36,0.75)_28%,_rgba(244,63,94,0.45)_55%,_rgba(37,99,235,0)_75%)] blur-xl" />
+
+          {/* Concentric Sparkling Portal Rings */}
+          <div className="animate-magic-ring absolute top-1/2 left-1/2 w-56 h-56 rounded-full border-4 border-amber-300/90 shadow-[0_0_50px_rgba(251,191,36,0.95),inset_0_0_30px_rgba(255,255,255,0.85)]" />
+          <div className="animate-magic-ring-delay absolute top-1/2 left-1/2 w-40 h-40 rounded-full border-2 border-rose-400/90 shadow-[0_0_40px_rgba(244,63,94,0.9),0_0_25px_rgba(56,189,248,0.8)]" />
+
+          {/* Center Sparkling Starburst */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-ping">
+            <Sparkles className="w-16 h-16 text-white drop-shadow-[0_0_24px_rgba(251,191,36,1)]" />
+          </div>
+        </div>
+      )}
+
+      <div
+        className={`flex-1 min-h-0 flex flex-col justify-between overflow-y-auto ${
+          isTraveling ? 'animate-magic-travel pointer-events-none' : ''
+        }`}
+      >
+      {/* Top Bar: Language + Theme on Left, Passale Quick Entry on Right */}
+      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 pt-4 pb-2 shrink-0">
         <div className="flex items-center gap-2">
           <div
             className={`inline-flex items-center rounded-xl border p-0.5 text-xs font-semibold ${
               isLight
-                ? 'bg-white/90 border-blue-200 text-slate-700 shadow-sm'
+                ? 'bg-white/95 border-blue-200 text-slate-700 shadow-sm'
                 : 'bg-[#071436]/90 border-blue-400/30 text-sky-100'
             }`}
           >
@@ -336,7 +190,7 @@ export function WelcomeChoiceOverlay({
             onClick={() => onThemeChange(isLight ? 'dark' : 'light')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
               isLight
-                ? 'bg-white/90 border-blue-200 text-slate-800 hover:bg-blue-50 shadow-sm'
+                ? 'bg-white/95 border-blue-200 text-slate-800 hover:bg-blue-50 shadow-sm'
                 : 'bg-[#071436]/90 border-blue-400/30 text-sky-100 hover:bg-blue-900/50'
             }`}
             aria-label={isLight ? t.darkMode : t.lightMode}
@@ -350,10 +204,10 @@ export function WelcomeChoiceOverlay({
           </button>
         </div>
 
-        {/* Top-Right "Passale [P]" Badge matching sketch */}
         <button
           type="button"
-          onClick={onChooseVisitor}
+          onClick={triggerMagicStart}
+          disabled={isTraveling}
           className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
             isLight
               ? 'bg-white/95 border-blue-300 text-blue-900 hover:border-rose-400 shadow-sm'
@@ -365,46 +219,37 @@ export function WelcomeChoiceOverlay({
             P
           </span>
         </button>
-      </div>
+      </header>
 
-      {/* Center Content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-4">
+      {/* Main Full-Screen Welcome Experience */}
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-6 pb-3 pt-1">
         {step === 'choice' ? (
-          <div className="w-full max-w-xl flex flex-col items-center text-center space-y-5">
-            {/* Editorial "Fashart Business" Brand Title + Logo */}
-            <div className="flex flex-col items-center space-y-2.5">
-              <div className="relative flex items-center justify-center">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-full bg-gradient-to-tr from-blue-500/30 via-amber-400/25 to-rose-500/30 blur-xl"
+          <div className="w-full h-full flex flex-col items-center justify-between text-center gap-3 sm:gap-4">
+            {/* Brand Header */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div
+                className={`p-1 rounded-xl border-2 shadow-md ${
+                  isLight ? 'bg-white border-amber-400/80' : 'bg-white/95 border-amber-300/80'
+                }`}
+              >
+                <img
+                  src="/assets/fashart_business_logo.jpg"
+                  alt="Logo FASHART BUSINESS"
+                  className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-lg"
                 />
-                <div
-                  className={`relative p-1.5 rounded-2xl border-2 shadow-lg ${
-                    isLight
-                      ? 'bg-white border-amber-400/80 shadow-blue-200/60'
-                      : 'bg-white/95 border-amber-300/80 shadow-[0_0_28px_rgba(251,191,36,0.3)]'
-                  }`}
-                >
-                  <img
-                    src="/assets/aistudio/sert_98dabe28.png"
-                    alt="Logo FASHART BUSINESS"
-                    className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl"
-                  />
-                </div>
               </div>
-
-              <div>
+              <div className="text-left">
                 <h1
                   id="welcome-choice-title"
-                  className="font-editorial text-4xl sm:text-5xl tracking-tight leading-none"
+                  className="font-editorial text-2xl sm:text-4xl tracking-tight leading-none"
                 >
                   <span className="text-blue-600 dark:text-sky-300 font-semibold italic">F</span>
-                  <span className={isLight ? 'text-slate-900' : 'text-white'}>ashart </span>
+                  <span>ashart </span>
                   <span className="text-rose-500 font-semibold italic">B</span>
-                  <span className={isLight ? 'text-slate-900' : 'text-white'}>usiness</span>
+                  <span>usiness</span>
                 </h1>
                 <p
-                  className={`text-xs sm:text-sm font-medium mt-1.5 ${
+                  className={`text-xs sm:text-sm font-medium mt-0.5 ${
                     isLight ? 'text-blue-700' : 'text-amber-300'
                   }`}
                 >
@@ -413,77 +258,74 @@ export function WelcomeChoiceOverlay({
               </div>
             </div>
 
-            {/* Two Stacked Center Boxes Flanked by Foliage Leaves (matching sketch 1) */}
-            <div className="w-full flex items-center justify-center gap-1 sm:gap-3">
-              <FoliageBranch side="left" isLight={isLight} />
+            {/* Full-Screen Hero Showcase Featuring the Official FASHART BUSINESS Welcome Banner */}
+            <div className="relative w-full flex-1 min-h-[220px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-300/70 shadow-[0_20px_60px_rgba(2,6,23,0.55)] bg-[#14072b]">
+              <img
+                src="/assets/aistudio/image_a24ca14a.png"
+                alt="Bienvenue sur FASHART BUSINESS"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
 
-              <div className="w-full max-w-[300px] sm:max-w-[330px] flex flex-col gap-3.5">
-                {/* Box 1 (Top): Créateur / Creator */}
-                <button
-                  type="button"
-                  onClick={() => setStep('workspace-setup')}
-                  className={`group w-full p-5 rounded-3xl border-2 text-center transition-all flex flex-col items-center gap-2.5 shadow-xl ${
-                    isLight
-                      ? 'bg-white/95 hover:bg-blue-50/70 border-blue-400/50 hover:border-rose-400 text-slate-900 shadow-blue-900/10'
-                      : 'bg-[#081740]/92 hover:bg-[#0d2057] border-blue-400/45 hover:border-rose-400 text-white shadow-blue-950/60'
-                  }`}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-rose-500 text-white flex items-center justify-center shadow-sm">
-                    <Briefcase className="w-5 h-5" />
-                  </div>
-                  <h2 className="font-editorial text-2xl sm:text-3xl font-semibold">
-                    {t.creatorCardTitle}
-                  </h2>
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      isLight ? 'text-slate-600' : 'text-sky-200/80'
-                    }`}
-                  >
-                    {t.creatorCardSubtitle}
-                  </p>
-                  <span className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold">
-                    <span>{t.creatorCardCta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </button>
-
-                {/* Box 2 (Bottom): Start → surrounded by golden sparkles (matching sketch 1) */}
-                <button
-                  type="button"
-                  onClick={onChooseVisitor}
-                  className={`group relative w-full p-5 rounded-3xl border-2 text-center transition-all flex flex-col items-center gap-2.5 shadow-xl overflow-hidden ${
-                    isLight
-                      ? 'bg-white/95 hover:bg-rose-50/60 border-rose-300/70 hover:border-blue-500 text-slate-900 shadow-rose-900/10'
-                      : 'bg-[#0c1438]/92 hover:bg-[#141a4a] border-rose-400/45 hover:border-amber-300 text-white shadow-blue-950/60'
-                  }`}
-                >
-                  {/* Decorative Stars around Start button */}
-                  <Sparkles className="w-4 h-4 text-amber-400 absolute top-3 left-5 animate-sparkle" />
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300 absolute top-4 right-6 animate-sparkle" />
-                  <Sparkles className="w-3 h-3 text-rose-400 absolute bottom-3 left-7 animate-sparkle" />
-                  <Sparkles className="w-4 h-4 text-amber-400 absolute bottom-3 right-5 animate-sparkle" />
-
-                  <div className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-rose-400 text-[#05102E] font-bold text-base shadow-[0_0_24px_rgba(251,191,36,0.45)] group-hover:scale-[1.03] transition-transform">
+            {/* Two Simple Direct Choices Spanning Full Width */}
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={triggerMagicStart}
+                disabled={isTraveling}
+                className="group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-rose-400 text-[#05102E] shadow-[0_10px_30px_rgba(251,191,36,0.35)] hover:scale-[1.005] transition-transform flex items-center justify-between gap-3 text-left"
+              >
+                <div>
+                  <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
                     <span>{t.startButton}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <p className="text-xs text-[#05102E]/85 font-medium mt-0.5">
+                    {lang === 'en'
+                      ? 'Open the video & photo feed immediately'
+                      : 'Entrer directement dans le flux vidéos & photos'}
+                  </p>
+                </div>
+                <span className="w-10 h-10 rounded-xl bg-[#05102E] text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  <ArrowRight className="w-5 h-5" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStep('workspace-setup')}
+                className={`group p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 text-left shadow-lg ${
+                  isLight
+                    ? 'bg-white/95 hover:bg-blue-50 border-blue-300 hover:border-rose-400 text-slate-900'
+                    : 'bg-[#081740]/92 hover:bg-[#0d2057] border-blue-400/50 hover:border-rose-400 text-white'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
+                    <Briefcase className="w-4 h-4 text-rose-400" />
+                    <span>{t.creatorCardTitle}</span>
                   </div>
                   <p
-                    className={`text-xs leading-relaxed max-w-[240px] ${
+                    className={`text-xs mt-0.5 ${
                       isLight ? 'text-slate-600' : 'text-sky-200/80'
                     }`}
                   >
-                    {t.startCardSubtitle}
+                    {lang === 'en'
+                      ? 'Choose your Art or Business studio'
+                      : 'Choisir mon domaine Art ou Business'}
                   </p>
-                </button>
-              </div>
-
-              <FoliageBranch side="right" isLight={isLight} />
+                </div>
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-rose-500 text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  <ArrowRight className="w-5 h-5" />
+                </span>
+              </button>
             </div>
           </div>
         ) : (
-          /* Step 2: Workspace Art (16) + Global Business (14) Picker */
+          /* Step 2: Complete 14 Art Families (248 specialties) + 14 Global Business Families Picker */
           <div
-            className={`w-full max-w-2xl rounded-3xl border p-5 sm:p-7 shadow-2xl space-y-5 ${
+            className={`w-full max-w-4xl rounded-3xl border p-5 sm:p-7 shadow-2xl space-y-4 ${
               isLight
                 ? 'bg-white/95 border-blue-200 text-slate-900'
                 : 'bg-[#071436]/95 border-blue-400/35 text-white'
@@ -504,7 +346,7 @@ export function WelcomeChoiceOverlay({
               </button>
               <div className="flex items-center gap-2">
                 <img
-                  src="/assets/aistudio/sert_98dabe28.png"
+                  src="/assets/fashart_business_logo.jpg"
                   alt="FASHART BUSINESS"
                   className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain border border-amber-300/60"
                 />
@@ -514,22 +356,39 @@ export function WelcomeChoiceOverlay({
               </div>
             </div>
 
-            <div>
-              <h2 className="font-editorial text-2xl sm:text-3xl">{t.chooseDomainTitle}</h2>
-              <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-sky-200/80'}`}>
-                {t.chooseDomainSubtitle}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h2 className="font-editorial text-2xl sm:text-3xl">{t.chooseDomainTitle}</h2>
+                <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-sky-200/80'}`}>
+                  {lang === 'en'
+                    ? `${TOTAL_ART_SPECIALTIES} Art specialties & ${TOTAL_BUSINESS_SPECIALTIES} Global Business sectors`
+                    : `${TOTAL_ART_SPECIALTIES} spécialités artistiques & ${TOTAL_BUSINESS_SPECIALTIES} secteurs Business dans le monde`}
+                </p>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 opacity-60 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={domainSearch}
+                  onChange={(e) => setDomainSearch(e.target.value)}
+                  placeholder={lang === 'en' ? 'Search any field...' : 'Rechercher un domaine...'}
+                  className={`w-full rounded-xl pl-8 pr-3 py-2 text-xs border focus:outline-none focus:border-rose-400 ${
+                    isLight
+                      ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400'
+                      : 'bg-[#040D28] border-blue-400/30 text-white placeholder:text-sky-200/40'
+                  }`}
+                />
+              </div>
             </div>
 
-            {/* Universe Switcher: Arts (16) vs Global Business (14) */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setUniverseTab('art');
-                  if (getCategoryUniverse(selectedCategory) !== 'art') {
-                    setSelectedCategory(ART_CATEGORIES[0]);
-                  }
+                  setSelectedFamilyId(ART_DOMAIN_FAMILIES[0].id);
+                  setSelectedCategory(ART_DOMAIN_FAMILIES[0].coreCategory);
+                  setSelectedSpecialty(ART_DOMAIN_FAMILIES[0].specialties[0]);
                 }}
                 className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border transition-all ${
                   universeTab === 'art'
@@ -540,15 +399,17 @@ export function WelcomeChoiceOverlay({
                 }`}
               >
                 <Palette className="w-4 h-4" />
-                <span>{t.artUniverseLabel} ({ART_CATEGORIES.length})</span>
+                <span>
+                  {t.artUniverseLabel} ({TOTAL_ART_SPECIALTIES})
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setUniverseTab('business');
-                  if (getCategoryUniverse(selectedCategory) !== 'business') {
-                    setSelectedCategory(BUSINESS_CATEGORIES[0]);
-                  }
+                  setSelectedFamilyId(BUSINESS_DOMAIN_FAMILIES[0].id);
+                  setSelectedCategory(BUSINESS_DOMAIN_FAMILIES[0].coreCategory);
+                  setSelectedSpecialty(BUSINESS_DOMAIN_FAMILIES[0].specialties[0]);
                 }}
                 className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border transition-all ${
                   universeTab === 'business'
@@ -559,20 +420,55 @@ export function WelcomeChoiceOverlay({
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                <span>{t.businessUniverseLabel} ({BUSINESS_CATEGORIES.length})</span>
+                <span>
+                  {t.businessUniverseLabel} ({TOTAL_BUSINESS_SPECIALTIES})
+                </span>
               </button>
             </div>
 
-            {/* Domains Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[250px] overflow-y-auto pr-1">
-              {visibleDomains.map((cat) => {
-                const isSelected = selectedCategory === cat;
+            {/* 14 Families Horizontal Chips */}
+            {!domainSearch.trim() && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                {activeFamilies.map((fam) => {
+                  const active = fam.id === selectedFamilyId;
+                  return (
+                    <button
+                      key={fam.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFamilyId(fam.id);
+                        setSelectedCategory(fam.coreCategory);
+                        setSelectedSpecialty(fam.specialties[0]);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 border transition-colors ${
+                        active
+                          ? 'bg-amber-400 text-slate-950 border-amber-300 font-semibold'
+                          : isLight
+                            ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-blue-50'
+                            : 'bg-[#040D28] border-blue-400/25 text-sky-200 hover:text-white'
+                      }`}
+                    >
+                      {lang === 'en' ? fam.titleEn : fam.titleFr} ({fam.specialties.length})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Specialties Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1">
+              {visibleSpecialtyEntries.map(({ fam, spec }) => {
+                const isSelected = selectedSpecialty === spec;
                 return (
                   <button
-                    key={cat}
+                    key={`${fam.id}_${spec}`}
                     type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`p-3 rounded-xl text-left border transition-all flex items-center justify-between gap-2 ${
+                    onClick={() => {
+                      setSelectedFamilyId(fam.id);
+                      setSelectedCategory(fam.coreCategory);
+                      setSelectedSpecialty(spec);
+                    }}
+                    className={`p-2.5 rounded-xl text-left border transition-all flex items-center justify-between gap-2 ${
                       isSelected
                         ? 'bg-gradient-to-r from-blue-600/25 to-rose-500/20 border-rose-400 font-semibold'
                         : isLight
@@ -580,7 +476,14 @@ export function WelcomeChoiceOverlay({
                           : 'bg-[#040D28] border-blue-400/20 text-sky-100 hover:border-blue-400/50'
                     }`}
                   >
-                    <span className="text-xs">{getCategoryLabel(cat, lang)}</span>
+                    <div className="min-w-0">
+                      <p className="text-xs truncate">{spec}</p>
+                      {domainSearch.trim() && (
+                        <p className="text-[10px] opacity-65 truncate">
+                          {lang === 'en' ? fam.titleEn : fam.titleFr}
+                        </p>
+                      )}
+                    </div>
                     {isSelected && <Check className="w-4 h-4 text-rose-500 shrink-0" />}
                   </button>
                 );
@@ -605,46 +508,46 @@ export function WelcomeChoiceOverlay({
               />
             </label>
 
-            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
-              {!isSignedIn && (
+            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <span className="text-xs text-amber-500 dark:text-amber-300 font-medium truncate">
+                {lang === 'en' ? 'Selected:' : 'Sélection :'} {selectedSpecialty}
+              </span>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                {!isSignedIn && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void handleConfirmWorkspace(true)}
+                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 disabled:opacity-50 text-xs font-semibold text-white flex items-center justify-center gap-2 transition-opacity"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>{t.enterGoogle}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => void handleConfirmWorkspace(true)}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 disabled:opacity-50 text-xs font-semibold text-white flex items-center justify-center gap-2 transition-opacity"
+                  onClick={() => void handleConfirmWorkspace(false)}
+                  className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 ${
+                    isSignedIn
+                      ? 'bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 text-white'
+                      : isLight
+                        ? 'bg-slate-100 hover:bg-blue-100 border border-blue-300 text-slate-800'
+                        : 'bg-[#0B1C4A] hover:bg-blue-900 border border-blue-400/35 text-sky-100'
+                  }`}
                 >
-                  <LogIn className="w-4 h-4" />
-                  <span>{t.enterGoogle}</span>
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span>{t.openSpace}</span>
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => void handleConfirmWorkspace(false)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 ${
-                  isSignedIn
-                    ? 'bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 text-white'
-                    : isLight
-                      ? 'bg-slate-100 hover:bg-blue-100 border border-blue-300 text-slate-800'
-                      : 'bg-[#0B1C4A] hover:bg-blue-900 border border-blue-400/35 text-sky-100'
-                }`}
-              >
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>{t.openSpace}</span>
-              </button>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom Charismatic Characters: Stylish Waving Boy (Left) + Stylish Girl (Right) */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto px-3 sm:px-8 pt-1 pb-2 flex items-end justify-between pointer-events-none shrink-0">
-        <div className="flex flex-col items-start">
-          <CharismaticBoyIllustration isLight={isLight} />
-        </div>
-        <div className="flex flex-col items-end">
-          <CharismaticGirlIllustration isLight={isLight} />
-        </div>
+      <footer className="relative z-10 pb-3 text-center text-[11px] opacity-60 shrink-0">
+        FASHART BUSINESS · Passale
+      </footer>
       </div>
     </div>
   );

@@ -7,29 +7,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   ArrowLeft,
-  Bookmark,
   ChevronDown,
   ChevronUp,
   Clapperboard,
   Compass,
-  Contrast,
-  Film,
-  Heart,
+  Copy,
   Moon,
   Music,
   Palette,
-  Pause,
-  Play,
   Plus,
   Search,
-  Shirt,
   Sparkles,
   Sun,
-  Trash2,
   Upload,
   User as UserIcon,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { auth, googleProvider } from './lib/firebase';
@@ -56,6 +47,8 @@ import {
   FashionCategory,
   FashionComment,
   FashionPost,
+  formatWhatsappLink,
+  formatWhatsappShareLink,
   getCategoryUniverse,
   NavDestination,
   PublicCreatorProfile,
@@ -69,6 +62,8 @@ import { ProfileView } from './components/ProfileView';
 import { PublishLookModal } from './components/PublishLookModal';
 import { StylistChatPanel, StylistMessage } from './components/StylistChatPanel';
 import { WelcomeChoiceOverlay } from './components/WelcomeChoiceOverlay';
+import { DomainsDirectoryModal } from './components/DomainsDirectoryModal';
+import { TOTAL_ART_SPECIALTIES, TOTAL_BUSINESS_SPECIALTIES } from './data/domainsDirectory';
 
 const LOCAL_STORAGE_KEY = 'fashart_business_state_v1';
 const ENTRY_CHOICE_KEY = 'fashart_business_entry_v1';
@@ -78,6 +73,7 @@ const THEME_STORAGE_KEY = 'fashart_theme_v1';
 interface EntryChoiceState {
   mode: 'visitor' | 'workspace';
   category?: FashionCategory;
+  specialty?: string;
   studioName?: string;
 }
 
@@ -180,6 +176,7 @@ function FashartBusinessApp() {
 
   const [entryChoice, setEntryChoice] = useState<EntryChoiceState | null>(() => loadEntryChoice());
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() => loadEntryChoice() === null);
+  const [justEntered, setJustEntered] = useState(false);
 
   const [nav, setNav] = useState<NavDestination>('passale');
   const [passaleScope, setPassaleScope] = useState<'for-you' | 'following'>('for-you');
@@ -199,7 +196,9 @@ function FashartBusinessApp() {
   const [drawerTab, setDrawerTab] = useState<'stylist' | 'pieces' | 'comments'>('stylist');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const [musicPickerPost, setMusicPickerPost] = useState<FashionPost | null>(null);
+  const [shareModalPost, setShareModalPost] = useState<FashionPost | null>(null);
   const [uploadingMusicLive, setUploadingMusicLive] = useState(false);
   const liveAudioInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -238,7 +237,7 @@ function FashartBusinessApp() {
   const workspaceContext = useMemo(() => {
     if (entryChoice?.mode !== 'workspace' || !entryChoice.category) return null;
     return {
-      category: entryChoice.category,
+      category: entryChoice.specialty || entryChoice.category,
       studioName: entryChoice.studioName,
     };
   }, [entryChoice]);
@@ -364,6 +363,7 @@ function FashartBusinessApp() {
           p.authorName.toLowerCase().includes(q) ||
           p.authorHandle.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
+          p.season.toLowerCase().includes(q) ||
           p.city.toLowerCase().includes(q) ||
           p.caption.toLowerCase().includes(q) ||
           p.tags.some((tag) => tag.toLowerCase().includes(q)),
@@ -843,289 +843,253 @@ function FashartBusinessApp() {
         )}
       </div>
 
-      {/* Slim Clean Top Brand & Quick Controls Header */}
+      {/* Compact Top Header */}
       <header
-        className={`relative z-30 h-13 lg:h-14 px-3 sm:px-6 border-b backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 transition-colors ${
+        className={`relative z-30 h-11 px-3 sm:px-5 border-b backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-3 shrink-0 transition-colors ${
           isLight
-            ? 'bg-white/85 border-blue-200 text-slate-900'
-            : 'bg-[#040d26]/85 border-blue-400/20 text-white'
+            ? 'bg-white/95 border-blue-200 text-slate-900'
+            : 'bg-[#040d26]/95 border-blue-400/20 text-white'
         }`}
       >
-        {/* Left: Official Logo + FASHART BUSINESS */}
-        <button
-          type="button"
-          onClick={() => {
-            setNav('passale');
-            setSelectedUniverse('all');
-            setSelectedCategory('Toutes');
-            setMediaFilter('all');
-            setPassaleSearch('');
-          }}
-          className="flex items-center gap-2 shrink-0 whitespace-nowrap"
-        >
-          <img
-            src="/assets/aistudio/sert_98dabe28.png"
-            alt="Logo FASHART BUSINESS"
-            className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain shrink-0 border border-amber-300/60 shadow-sm"
-          />
-          <span className="font-editorial text-lg sm:text-xl tracking-tight whitespace-nowrap">
-            FASHART <span className="text-rose-500 font-semibold">BUSINESS</span>
-          </span>
-        </button>
-
-        {/* Center: Pour toi / Abonnements when in Passale */}
-        {nav === 'passale' && (
-          <div
-            className={`hidden sm:flex items-center gap-1 p-0.5 rounded-xl border shrink-0 ${
-              isLight
-                ? 'bg-slate-100 border-blue-200'
-                : 'bg-[#071436]/90 border-blue-400/25'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setPassaleScope('for-you');
-                setActiveIndex(0);
-                feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                passaleScope === 'for-you'
-                  ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white shadow-sm'
-                  : isLight
-                    ? 'text-slate-600 hover:text-slate-900'
-                    : 'text-sky-200/80 hover:text-white'
-              }`}
-            >
-              {t.forYou}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPassaleScope('following');
-                setActiveIndex(0);
-                feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                passaleScope === 'following'
-                  ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white shadow-sm'
-                  : isLight
-                    ? 'text-slate-600 hover:text-slate-900'
-                    : 'text-sky-200/80 hover:text-white'
-              }`}
-            >
-              {t.following}
-            </button>
-          </div>
-        )}
-
-        {/* Right: FR/EN Switch + Dark/Light Toggle + Publish */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div
-            className={`inline-flex items-center rounded-lg border p-0.5 text-[11px] font-semibold ${
-              isLight
-                ? 'bg-slate-100 border-blue-200 text-slate-700'
-                : 'bg-[#071436] border-blue-400/30 text-sky-100'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setLang('fr')}
-              className={`px-2 py-0.5 rounded-md transition-colors ${
-                lang === 'fr' ? 'bg-blue-600 text-white' : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              FR
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`px-2 py-0.5 rounded-md transition-colors ${
-                lang === 'en' ? 'bg-blue-600 text-white' : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              EN
-            </button>
-          </div>
-
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
-              isLight
-                ? 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50'
-                : 'bg-[#071436] border-blue-400/30 text-amber-300 hover:bg-blue-900/50'
+            onClick={() => setShowWelcomeModal(true)}
+            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+              isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-sky-200'
             }`}
-            aria-label={isLight ? t.darkMode : t.lightMode}
-            title={isLight ? t.darkMode : t.lightMode}
+            aria-label={t.backHome}
+            title={t.backHome}
           >
-            {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            <ArrowLeft className="w-4 h-4" />
           </button>
 
           <button
             type="button"
+            onClick={() => {
+              setNav('passale');
+              setSelectedUniverse('all');
+              setSelectedCategory('Toutes');
+              setMediaFilter('all');
+              setPassaleSearch('');
+            }}
+            className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+          >
+            <img
+              src="/assets/fashart_business_logo.jpg"
+              alt="Logo FASHART BUSINESS"
+              className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain shrink-0 border border-amber-300/60"
+            />
+            <span className="font-editorial text-sm sm:text-base tracking-tight whitespace-nowrap">
+              FASHART <span className="text-amber-400">BUSINESS</span>
+            </span>
+          </button>
+        </div>
+
+        {/* Center Search Pill */}
+        <div
+          className={`flex-1 max-w-md relative flex items-center rounded-full border px-3 py-1 transition-colors ${
+            isLight
+              ? 'bg-slate-100 border-slate-200 text-slate-800'
+              : 'bg-[#0a1638] border-white/15 text-white'
+          }`}
+        >
+          <input
+            type="text"
+            value={passaleSearch}
+            onChange={(e) => {
+              setPassaleSearch(e.target.value);
+              setActiveIndex(0);
+              if (nav !== 'passale' && nav !== 'explore') {
+                setNav('passale');
+              }
+            }}
+            placeholder={t.searchPlaceholder}
+            aria-label={t.search}
+            className={`w-full bg-transparent text-xs focus:outline-none pr-5 ${
+              isLight ? 'placeholder:text-slate-400' : 'placeholder:text-sky-200/50'
+            }`}
+          />
+          {passaleSearch ? (
+            <button
+              type="button"
+              onClick={() => setPassaleSearch('')}
+              aria-label="Effacer"
+              className="text-rose-400 hover:opacity-80"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <Search className="w-3.5 h-3.5 opacity-60 shrink-0" />
+          )}
+        </div>
+
+        {/* Right: + Créer + Lang/Theme */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
             onClick={handleOpenPublishModal}
-            className="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-rose-500 hover:opacity-95 text-white text-xs font-semibold items-center gap-1.5 whitespace-nowrap shadow-sm"
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap transition-colors ${
+              isLight
+                ? 'bg-slate-100 hover:bg-slate-200 text-slate-900'
+                : 'bg-white/15 hover:bg-white/25 text-white'
+            }`}
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>{t.navPublish}</span>
+            <span>{lang === 'en' ? 'Create' : 'Créer'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLang((prev) => (prev === 'fr' ? 'en' : 'fr'))}
+            className={`hidden sm:inline-flex px-2 py-1 rounded-full text-[10px] font-semibold transition-colors ${
+              isLight
+                ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                : 'bg-white/10 text-sky-100 hover:bg-white/20'
+            }`}
+          >
+            {lang.toUpperCase()}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+              isLight
+                ? 'bg-slate-100 text-blue-700 hover:bg-slate-200'
+                : 'bg-white/10 text-amber-300 hover:bg-white/20'
+            }`}
+            aria-label={isLight ? t.darkMode : t.lightMode}
+            title={isLight ? t.darkMode : t.lightMode}
+          >
+            {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
           </button>
         </div>
       </header>
 
       {/* Main Content Stage */}
-      <main className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+      <main
+        className={`relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden ${
+          justEntered ? 'animate-magic-arrive' : ''
+        }`}
+      >
         {nav === 'passale' ? (
           <div className="flex-1 min-h-0 flex flex-col">
-            {/* Sketch-2 Top Domain Bar: ← Back | Tout/Arts/Business | Scrollable Tabs | Recherche 🔍 */}
-            <div
-              className={`px-2.5 sm:px-6 py-2 border-b backdrop-blur-md flex items-center justify-between gap-2 shrink-0 ${
-                isLight
-                  ? 'bg-white/75 border-blue-200/80'
-                  : 'bg-[#040d26]/70 border-blue-400/15'
-              }`}
-            >
-              {/* Back arrow ← (returns to Page 1 Welcome) */}
+            {/* Ultra-Slim 1-Line Minimal Chips Strip */}
+            <div className="px-3 sm:px-5 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
               <button
                 type="button"
-                onClick={() => setShowWelcomeModal(true)}
-                className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
-                  isLight
-                    ? 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50'
-                    : 'bg-[#071436] border-blue-400/30 text-sky-200 hover:text-white hover:border-rose-400'
+                onClick={() => {
+                  setPassaleScope('for-you');
+                  setSelectedUniverse('all');
+                  setSelectedCategory('Toutes');
+                  setActiveIndex(0);
+                  feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  passaleScope === 'for-you' && selectedUniverse === 'all' && selectedCategory === 'Toutes'
+                    ? isLight
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-white text-slate-950 font-semibold'
+                    : isLight
+                      ? 'bg-slate-200/75 text-slate-700 hover:bg-slate-200'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
                 }`}
-                aria-label={t.backHome}
-                title={t.backHome}
               >
-                <ArrowLeft className="w-4 h-4" />
+                {t.allDomains}
               </button>
 
-              {/* Universe Switcher Pills: Tout | Arts | Business */}
-              <div
-                className={`flex items-center gap-0.5 p-0.5 rounded-xl border shrink-0 ${
-                  isLight ? 'bg-slate-100 border-blue-200' : 'bg-[#071436] border-blue-400/25'
+              <button
+                type="button"
+                onClick={() => {
+                  setPassaleScope(passaleScope === 'following' ? 'for-you' : 'following');
+                  setActiveIndex(0);
+                  feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  passaleScope === 'following'
+                    ? 'bg-rose-500 text-white'
+                    : isLight
+                      ? 'bg-slate-200/75 text-slate-700 hover:bg-slate-200'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
                 }`}
               >
-                {(
-                  [
-                    { id: 'all' as const, label: t.allDomains },
-                    { id: 'art' as const, label: t.artDomains },
-                    { id: 'business' as const, label: t.businessDomains },
-                  ] as const
-                ).map((u) => (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedUniverse(u.id);
-                      setSelectedCategory('Toutes');
-                      setActiveIndex(0);
-                      feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                      selectedUniverse === u.id
-                        ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white'
-                        : isLight
-                          ? 'text-slate-600 hover:text-slate-900'
-                          : 'text-sky-200/75 hover:text-white'
-                    }`}
-                  >
-                    {u.label}
-                  </button>
-                ))}
-              </div>
+                {t.following}
+              </button>
 
-              {/* Scrollable Domain Tabs matching Sketch 2 (Stylisme, Modélisme, Danse, Sculpture, Business...) */}
-              <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedUniverse('art');
+                  setSelectedCategory('Toutes');
+                  setActiveIndex(0);
+                }}
+                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  selectedUniverse === 'art' && selectedCategory === 'Toutes'
+                    ? 'bg-blue-600 text-white'
+                    : isLight
+                      ? 'bg-slate-200/75 text-slate-700 hover:bg-slate-200'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                }`}
+              >
+                {t.artDomains}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedUniverse('business');
+                  setSelectedCategory('Toutes');
+                  setActiveIndex(0);
+                }}
+                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  selectedUniverse === 'business' && selectedCategory === 'Toutes'
+                    ? 'bg-amber-400 text-slate-950 font-semibold'
+                    : isLight
+                      ? 'bg-slate-200/75 text-slate-700 hover:bg-slate-200'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                }`}
+              >
+                {t.businessDomains}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDirectoryOpen(true)}
+                className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 bg-gradient-to-r from-blue-600/85 to-rose-500/85 text-white hover:opacity-95 transition-opacity"
+              >
+                {TOTAL_ART_SPECIALTIES + TOTAL_BUSINESS_SPECIALTIES}+ {lang === 'en' ? 'Fields' : 'Domaines'}
+              </button>
+
+              {visibleTabs.map((cat) => (
                 <button
+                  key={cat}
                   type="button"
                   onClick={() => {
-                    setSelectedCategory('Toutes');
+                    setSelectedCategory(selectedCategory === cat ? 'Toutes' : cat);
                     setActiveIndex(0);
                     feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border transition-colors ${
-                    selectedCategory === 'Toutes'
-                      ? 'bg-gradient-to-r from-blue-600/35 to-rose-500/30 border-rose-400 font-semibold ' +
-                        (isLight ? 'text-blue-900' : 'text-white')
+                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    selectedCategory === cat
+                      ? isLight
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-white text-slate-950 font-semibold'
                       : isLight
-                        ? 'border-transparent text-slate-600 hover:bg-blue-50'
-                        : 'border-transparent text-sky-200/80 hover:text-white hover:bg-blue-900/40'
+                        ? 'bg-slate-200/75 text-slate-700 hover:bg-slate-200'
+                        : 'bg-white/10 text-white/85 hover:bg-white/20'
                   }`}
                 >
-                  {t.allDomains}
+                  {getCategoryLabel(cat, lang)}
                 </button>
-                {visibleTabs.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat);
-                      setActiveIndex(0);
-                      feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 border transition-colors ${
-                      selectedCategory === cat
-                        ? 'bg-gradient-to-r from-blue-600/35 to-rose-500/30 border-rose-400 font-semibold ' +
-                          (isLight ? 'text-blue-900' : 'text-white')
-                        : isLight
-                          ? 'border-transparent text-slate-600 hover:bg-blue-50'
-                          : 'border-transparent text-sky-200/80 hover:text-white hover:bg-blue-900/40'
-                    }`}
-                  >
-                    {getCategoryLabel(cat, lang)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Top-Right Search Bar matching Sketch 2 ("recherche 🔍") */}
-              <div
-                className={`relative flex items-center rounded-xl border px-2.5 py-1 w-28 sm:w-44 shrink-0 ${
-                  isLight
-                    ? 'bg-white border-blue-200 text-slate-800'
-                    : 'bg-[#071436] border-blue-400/30 text-white'
-                }`}
-              >
-                <input
-                  type="text"
-                  value={passaleSearch}
-                  onChange={(e) => {
-                    setPassaleSearch(e.target.value);
-                    setActiveIndex(0);
-                  }}
-                  placeholder={t.search}
-                  aria-label={t.search}
-                  className={`w-full bg-transparent text-xs focus:outline-none pr-5 ${
-                    isLight ? 'placeholder:text-slate-400' : 'placeholder:text-sky-200/50'
-                  }`}
-                />
-                {passaleSearch ? (
-                  <button
-                    type="button"
-                    onClick={() => setPassaleSearch('')}
-                    aria-label="Effacer"
-                    className="absolute right-1.5 text-rose-400 hover:opacity-80"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setNav('explore')}
-                    aria-label={t.search}
-                    className="absolute right-2 text-amber-400 hover:scale-110 transition-transform"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+              ))}
             </div>
 
-            {/* Passale Stage: Simple Left Manipulation Rail + Vertical Scroll-Snap Feed */}
-            <div className="relative flex-1 min-h-0 max-w-4xl w-full mx-auto px-2 sm:px-6 pt-2.5 pb-20 flex items-center justify-center gap-2 sm:gap-5 overflow-hidden">
+            {/* Full-Screen Edge-to-Edge Passale Stage */}
+            <div className="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
               {passalePosts.length === 0 ? (
                 <div
-                  className={`w-full max-w-md flex flex-col items-center justify-center text-center p-8 border rounded-3xl shadow-xl ${
+                  className={`w-full max-w-md flex flex-col items-center justify-center text-center p-8 border rounded-3xl shadow-xl mx-4 ${
                     isLight
                       ? 'bg-white/95 border-blue-200 text-slate-900'
                       : 'bg-[#071436]/95 border-blue-400/30 text-white'
@@ -1149,10 +1113,10 @@ function FashartBusinessApp() {
                 </div>
               ) : (
                 <>
-                  {/* Centered Passale Scroll-Snap Feed (Clean Left Side, Card Centered) */}
+                  {/* Full-Screen Vertical Scroll-Snap Feed */}
                   <div
                     ref={feedContainerRef}
-                    className="flex-1 min-w-0 h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
+                    className="w-full h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
                     aria-label="Flux vertical Passale"
                   >
                     {passalePosts.map((post, index) => (
@@ -1162,7 +1126,7 @@ function FashartBusinessApp() {
                         ref={(el) => {
                           cardRefs.current[index] = el;
                         }}
-                        className="h-full w-full snap-start snap-always py-0.5 flex items-center justify-center"
+                        className="h-full w-full snap-start snap-always flex items-center justify-center"
                       >
                         <PassaleStageCard
                           post={post}
@@ -1170,6 +1134,7 @@ function FashartBusinessApp() {
                           isPaused={index === activeIndex ? isPaused : false}
                           playbackRate={playbackRate}
                           monochromeMode={monochromeMode}
+                          mediaFilter={mediaFilter}
                           index={index}
                           total={passalePosts.length}
                           isLiked={likedSet.has(post.id)}
@@ -1181,9 +1146,16 @@ function FashartBusinessApp() {
                           isMuted={isMuted}
                           lang={lang}
                           theme={theme}
-                          onLangChange={setLang}
-                          onThemeChange={setTheme}
                           onTogglePause={() => setIsPaused((prev) => !prev)}
+                          onToggleMute={() => setIsMuted((prev) => !prev)}
+                          onCycleSpeed={() =>
+                            setPlaybackRate((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))
+                          }
+                          onToggleMonochrome={() => setMonochromeMode((prev) => !prev)}
+                          onToggleVideosOnly={() => {
+                            setMediaFilter((prev) => (prev === 'video' ? 'all' : 'video'));
+                            setActiveIndex(0);
+                          }}
                           onToggleLike={handleToggleLike}
                           onToggleBookmark={handleToggleBookmark}
                           onToggleFollow={handleToggleFollow}
@@ -1195,263 +1167,51 @@ function FashartBusinessApp() {
                             setDrawerTab('pieces');
                             setDrawerOpen(true);
                           }}
-                          onOpenPublish={handleOpenPublishModal}
-                          onOpenMusicPicker={(targetPost) => setMusicPickerPost(targetPost)}
-                          onShare={handleShare}
-                          onCopyWhatsapp={(phone) => {
-                            navigator.clipboard
-                              .writeText(phone)
-                              .then(() => showToast(`WhatsApp : ${phone}`))
-                              .catch(() => showToast(`WhatsApp : ${phone}`));
+                          onOpenAi={() => {
+                            setDrawerTab('stylist');
+                            setDrawerOpen(true);
                           }}
-                          onSelectTag={handleSelectTag}
+                          onOpenMusicPicker={(targetPost) => setMusicPickerPost(targetPost)}
+                          onOpenShare={(targetPost) => setShareModalPost(targetPost)}
+                          onDeletePost={(targetPost) => void handleDeletePost(targetPost)}
                         />
                       </div>
                     ))}
                   </div>
 
-                  {/* Unified Right-Side Technical Manipulation Rail (ALL Technical Controls on the RIGHT) */}
-                  <aside
-                    aria-label="Contrôles techniques à droite"
-                    className={`shrink-0 max-h-full overflow-y-auto no-scrollbar w-[54px] sm:w-[76px] py-2 px-1 sm:px-1.5 rounded-2xl border backdrop-blur-xl flex flex-col items-center gap-1.5 shadow-xl z-20 ${
-                      isLight
-                        ? 'bg-white/92 border-blue-200 text-slate-700 shadow-blue-900/10'
-                        : 'bg-[#071436]/92 border-blue-400/25 ring-1 ring-inset ring-rose-400/25 text-sky-100 shadow-blue-950/60'
-                    }`}
-                  >
-                    {passalePosts.length > 1 && (
-                      <div
-                        className={`w-full flex flex-col gap-1 pb-1.5 border-b ${
-                          isLight ? 'border-slate-200' : 'border-blue-400/20'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => goToIndex(activeIndex - 1)}
-                          disabled={activeIndex <= 0}
-                          className={`w-full py-1.5 rounded-xl border disabled:opacity-30 flex items-center justify-center transition-colors ${
-                            isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/60'
-                          }`}
-                          aria-label={t.prev}
-                          title={t.prev}
-                        >
-                          <ChevronUp className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => goToIndex(activeIndex + 1)}
-                          disabled={activeIndex >= passalePosts.length - 1}
-                          className={`w-full py-1.5 rounded-xl border disabled:opacity-30 flex items-center justify-center transition-colors ${
-                            isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/60'
-                          }`}
-                          aria-label={t.next}
-                          title={t.next}
-                        >
-                          <ChevronDown className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Playback, Audio, Music, Speed & Filters */}
-                    <div className="w-full flex flex-col gap-1">
+                  {/* Floating Desktop-Only Up/Down Arrows */}
+                  {passalePosts.length > 1 && (
+                    <div className="hidden md:flex items-center gap-1.5 absolute right-14 top-3 z-30">
                       <button
                         type="button"
-                        onClick={() => setIsPaused((prev) => !prev)}
-                        className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                          isPaused
-                            ? 'bg-amber-400/25 border-amber-400/70 text-amber-500 dark:text-amber-200'
-                            : isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                        }`}
-                        aria-label={isPaused ? t.play : t.pause}
+                        onClick={() => goToIndex(activeIndex - 1)}
+                        disabled={activeIndex <= 0}
+                        className="w-8 h-8 rounded-full border border-white/25 bg-black/50 backdrop-blur-md text-white hover:bg-black/75 disabled:opacity-30 flex items-center justify-center transition-colors shadow-lg"
+                        aria-label={t.prev}
+                        title={t.prev}
                       >
-                        {isPaused ? (
-                          <Play className="w-4 h-4 text-amber-400 fill-amber-300" />
-                        ) : (
-                          <Pause className="w-4 h-4" />
-                        )}
-                        <span className="hidden sm:inline">{isPaused ? t.play : t.pause}</span>
+                        <ChevronUp className="w-4 h-4" />
                       </button>
-
                       <button
                         type="button"
-                        onClick={() => setIsMuted((prev) => !prev)}
-                        className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                          !isMuted
-                            ? 'bg-rose-500/15 border-rose-400/50 text-rose-500 dark:text-rose-200'
-                            : isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                        }`}
-                        aria-label={isMuted ? t.soundOn : t.soundOff}
+                        onClick={() => goToIndex(activeIndex + 1)}
+                        disabled={activeIndex >= passalePosts.length - 1}
+                        className="w-8 h-8 rounded-full border border-white/25 bg-black/50 backdrop-blur-md text-white hover:bg-black/75 disabled:opacity-30 flex items-center justify-center transition-colors shadow-lg"
+                        aria-label={t.next}
+                        title={t.next}
                       >
-                        {isMuted ? (
-                          <VolumeX className="w-4 h-4" />
-                        ) : (
-                          <Volume2 className="w-4 h-4 text-rose-400" />
-                        )}
-                        <span className="hidden sm:inline">
-                          {isMuted ? t.soundOff : t.soundOn}
-                        </span>
+                        <ChevronDown className="w-4 h-4" />
                       </button>
-
-                      {activePost && (
-                        <button
-                          type="button"
-                          onClick={() => setMusicPickerPost(activePost)}
-                          className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-                            isLight
-                              ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100'
-                              : 'bg-amber-400/15 border-amber-400/50 text-amber-300 hover:bg-amber-400/25'
-                          }`}
-                          aria-label={lang === 'en' ? 'Music' : 'Musique'}
-                          title={lang === 'en' ? 'Add or change music' : 'Ajouter / Changer la musique'}
-                        >
-                          <Music className="w-4 h-4" />
-                          <span className="hidden sm:inline">
-                            {lang === 'en' ? 'Music' : 'Musique'}
-                          </span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPlaybackRate((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))
-                        }
-                        className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono-tabular font-semibold transition-colors ${
-                          playbackRate > 1
-                            ? 'bg-blue-600/25 border-blue-400 text-blue-300'
-                            : isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                        }`}
-                        aria-label="Vitesse de lecture"
-                        title={lang === 'en' ? 'Playback speed' : 'Vitesse'}
-                      >
-                        <span>{playbackRate}x</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMediaFilter((prev) => (prev === 'video' ? 'all' : 'video'));
-                          setActiveIndex(0);
-                          feedContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                          mediaFilter === 'video'
-                            ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white border-transparent'
-                            : isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                        }`}
-                        aria-label={t.videosOnly}
-                      >
-                        <Film className="w-4 h-4 text-rose-400" />
-                        <span className="hidden sm:inline">{t.videosOnly}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setMonochromeMode((prev) => !prev)}
-                        className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                          monochromeMode
-                            ? 'bg-slate-900 text-white border-amber-300 font-semibold'
-                            : isLight
-                              ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                              : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                        }`}
-                        aria-label={t.bwMode}
-                      >
-                        <Contrast className="w-4 h-4" />
-                        <span className="hidden sm:inline">{t.bwMode}</span>
-                      </button>
-
-                      {activePost && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDrawerTab('pieces');
-                              setDrawerOpen(true);
-                            }}
-                            className={`w-full py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                              isLight
-                                ? 'bg-slate-50 border-slate-200 hover:bg-blue-50'
-                                : 'bg-[#040D28] border-blue-400/20 hover:bg-blue-900/50'
-                            }`}
-                            aria-label={t.details}
-                          >
-                            <Shirt className="w-4 h-4 text-blue-500 dark:text-sky-300" />
-                            <span className="hidden sm:inline">{t.details}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDrawerTab('stylist');
-                              setDrawerOpen(true);
-                            }}
-                            className="w-full py-1.5 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-rose-500 text-[#05102E] flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold shadow-sm hover:opacity-95 transition-opacity"
-                            aria-label="FASHART IA"
-                          >
-                            <Sparkles className="w-4 h-4" />
-                            <span>{t.navAi}</span>
-                          </button>
-
-                          {((user && activePost.authorId === user.uid) ||
-                            activePost.id.startsWith('local_')) && (
-                            <button
-                              type="button"
-                              onClick={() => void handleDeletePost(activePost)}
-                              className="w-full py-1.5 rounded-xl bg-rose-950/50 border border-rose-400/35 text-rose-300 hover:bg-rose-500/25 flex items-center justify-center transition-colors"
-                              aria-label="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </>
-                      )}
                     </div>
-                  </aside>
-
-                  {/* Slide-Over Details, Comments & FASHART IA Drawer */}
-                  <ContextDrawerPanel
-                    post={activePost}
-                    creatorProfile={activeCreatorProfile}
-                    activeTab={drawerTab}
-                    onTabChange={setDrawerTab}
-                    comments={activeComments}
-                    isLoadingComments={loadingComments}
-                    isFollowing={activePost ? followingSet.has(activePost.authorId) : false}
-                    isOwnPost={Boolean(user && activePost && activePost.authorId === user.uid)}
-                    isSignedIn={Boolean(user)}
-                    lang={lang}
-                    theme={theme}
-                    onToggleFollow={handleToggleFollow}
-                    onSubmitComment={handleSubmitComment}
-                    onRequireAuth={handleSignIn}
-                    onSelectTag={handleSelectTag}
-                    stylistMessages={stylistMessages}
-                    onStylistMessagesChange={setStylistMessages}
-                    workspaceContext={workspaceContext}
-                    isOpen={drawerOpen}
-                    onClose={() => setDrawerOpen(false)}
-                  />
+                  )}
                 </>
               )}
             </div>
           </div>
         ) : nav === 'stylist' ? (
-          <div className="flex-1 min-h-0 flex flex-col pb-20">
+          <div className="flex-1 min-h-0 flex flex-col pb-12">
             <div
-              className={`max-w-3xl w-full mx-auto px-4 pt-4 pb-3 border-b flex items-center justify-between gap-4 shrink-0 ${
+              className={`w-full px-4 sm:px-8 pt-4 pb-3 border-b flex items-center justify-between gap-4 shrink-0 ${
                 isLight ? 'border-blue-200' : 'border-blue-400/20'
               }`}
             >
@@ -1487,12 +1247,12 @@ function FashartBusinessApp() {
             </div>
           </div>
         ) : nav === 'explore' ? (
-          <div className="flex-1 min-h-0 flex flex-col pb-20">
+          <div className="flex-1 min-h-0 flex flex-col pb-12">
             <ExploreGridView
               posts={allPosts}
               selectedUniverse={selectedUniverse}
               selectedCategory={selectedCategory}
-              searchQuery={exploreQuery}
+              searchQuery={exploreQuery || passaleSearch}
               monochromeMode={monochromeMode}
               mediaFilter={mediaFilter}
               lang={lang}
@@ -1500,14 +1260,18 @@ function FashartBusinessApp() {
               onUniverseChange={setSelectedUniverse}
               onMediaFilterChange={setMediaFilter}
               onSelectCategory={setSelectedCategory}
-              onSearchChange={setExploreQuery}
+              onSearchChange={(q) => {
+                setExploreQuery(q);
+                setPassaleSearch(q);
+              }}
               onOpenPostInFeed={handleOpenPostInPassale}
+              onOpenDirectory={() => setDirectoryOpen(true)}
             />
           </div>
         ) : (
-          <div className="flex-1 min-h-0 flex flex-col pb-20">
+          <div className="flex-1 min-h-0 flex flex-col pb-12">
             <ProfileView
-              mode={nav === 'saved' ? 'saved' : 'profile'}
+              mode="profile"
               isSignedIn={Boolean(user)}
               userProfile={userProfile}
               allPosts={allPosts}
@@ -1530,165 +1294,274 @@ function FashartBusinessApp() {
         )}
       </main>
 
-      {/* Redesigned Luxury Floating Bottom Navigation Dock (All Icons Clearly Visible & Balanced) */}
+      {/* Ultra-Slim Luxury Edge-to-Edge Bottom Navigation Dock Glued Flush to Screen */}
       <nav
         aria-label="Navigation principale en bas"
-        className="fixed bottom-0 inset-x-0 z-40 px-2 sm:px-6 pb-2 pt-1 pointer-events-none"
+        className={`fixed bottom-0 inset-x-0 z-40 w-full backdrop-blur-2xl transition-colors ${
+          isLight
+            ? 'bg-gradient-to-t from-white via-[#f8faff]/98 to-[#eef4ff]/95 shadow-[0_-6px_22px_rgba(37,99,235,0.14)]'
+            : 'bg-gradient-to-t from-[#020617] via-[#06143a]/98 to-[#0b1f54]/95 shadow-[0_-8px_28px_rgba(37,99,235,0.3)]'
+        }`}
       >
-        <div
-          className={`pointer-events-auto max-w-2xl mx-auto h-16 rounded-2xl border backdrop-blur-2xl grid grid-cols-6 items-center px-1.5 shadow-2xl transition-colors ${
-            isLight
-              ? 'bg-white/95 border-blue-200/90 shadow-blue-900/15'
-              : 'bg-[#05102E]/95 border-blue-400/30 ring-1 ring-inset ring-rose-400/20 shadow-[0_-8px_32px_rgba(2,6,23,0.75)]'
-          }`}
-        >
+        {/* Luminous Iridescent Top Hairline Glow */}
+        <div className="h-[1.5px] w-full bg-gradient-to-r from-blue-500 via-amber-300 via-rose-500 to-cyan-400 shadow-[0_0_14px_rgba(251,191,36,0.7)]" />
+
+        <div className="relative h-10 w-full max-w-4xl mx-auto grid grid-cols-5 items-center px-2 sm:px-6 pb-[env(safe-area-inset-bottom)]">
           {/* 1. Passale */}
           <button
             type="button"
             onClick={() => setNav('passale')}
-            className={`flex flex-col items-center justify-center h-full gap-0.5 rounded-xl transition-all ${
+            className={`relative flex flex-col items-center justify-center h-full gap-0.5 transition-all ${
               nav === 'passale'
                 ? 'text-amber-500 dark:text-amber-300 font-bold'
                 : isLight
                   ? 'text-slate-500 hover:text-blue-700'
-                  : 'text-sky-200/80 hover:text-white'
+                  : 'text-sky-200/75 hover:text-white'
             }`}
           >
-            <div
-              className={`w-8 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                nav === 'passale'
-                  ? 'bg-gradient-to-br from-blue-600/20 to-amber-400/25 border border-amber-400/50'
-                  : ''
-              }`}
-            >
-              <Clapperboard className="w-4 h-4 shrink-0" />
-            </div>
-            <span className="text-[10px] leading-none">{t.navPassale}</span>
+            {nav === 'passale' && (
+              <span className="absolute top-0 w-7 h-[2px] rounded-full bg-gradient-to-r from-amber-300 via-white to-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.95)]" />
+            )}
+            <Clapperboard className="w-3.5 h-3.5 shrink-0" />
+            <span className="text-[9px] leading-none tracking-wide">{t.navPassale}</span>
           </button>
 
           {/* 2. Explorer */}
           <button
             type="button"
             onClick={() => setNav('explore')}
-            className={`flex flex-col items-center justify-center h-full gap-0.5 rounded-xl transition-all ${
+            className={`relative flex flex-col items-center justify-center h-full gap-0.5 transition-all ${
               nav === 'explore'
                 ? 'text-rose-500 dark:text-rose-300 font-bold'
                 : isLight
                   ? 'text-slate-500 hover:text-blue-700'
-                  : 'text-sky-200/80 hover:text-white'
+                  : 'text-sky-200/75 hover:text-white'
             }`}
           >
-            <div
-              className={`w-8 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                nav === 'explore'
-                  ? 'bg-rose-500/20 border border-rose-400/50'
-                  : ''
-              }`}
-            >
-              <Compass className="w-4 h-4 shrink-0" />
-            </div>
-            <span className="text-[10px] leading-none">{t.navExplore}</span>
+            {nav === 'explore' && (
+              <span className="absolute top-0 w-7 h-[2px] rounded-full bg-gradient-to-r from-rose-400 via-white to-pink-400 shadow-[0_0_8px_rgba(244,63,94,0.95)]" />
+            )}
+            <Compass className="w-3.5 h-3.5 shrink-0" />
+            <span className="text-[9px] leading-none tracking-wide">{t.navExplore}</span>
           </button>
 
-          {/* 3. Publier (+) Elevated Action */}
+          {/* 3. + Publier (Flush Sleek Jewel Portal Center Action) */}
           <button
             type="button"
             onClick={handleOpenPublishModal}
-            className="flex flex-col items-center justify-center h-full gap-0.5 group"
+            className="relative flex items-center justify-center h-full group"
             aria-label={t.navPublish}
           >
-            <div className="w-10 h-8 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 border border-white/25 group-hover:scale-105 transition-transform shrink-0">
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+            <div className="w-10 h-6 rounded-xl bg-gradient-to-tr from-blue-600 via-rose-500 to-amber-400 text-white flex items-center justify-center border border-amber-200/85 shadow-[0_0_16px_rgba(244,63,94,0.65),0_0_8px_rgba(251,191,36,0.5)] group-hover:scale-105 active:scale-95 transition-transform shrink-0">
+              <Plus className="w-4 h-4 stroke-[2.5] drop-shadow" />
             </div>
-            <span
-              className={`text-[10px] leading-none font-semibold ${
-                isLight ? 'text-blue-700' : 'text-sky-100'
-              }`}
-            >
-              {t.navPublish}
-            </span>
           </button>
 
-          {/* 4. FASHART IA (Glowing Golden Orb) */}
+          {/* 4. FASHART IA */}
           <button
             type="button"
             onClick={() => setNav('stylist')}
-            className="flex flex-col items-center justify-center h-full gap-0.5 group"
+            className={`relative flex flex-col items-center justify-center h-full gap-0.5 transition-all ${
+              nav === 'stylist'
+                ? 'text-amber-500 dark:text-amber-300 font-bold'
+                : isLight
+                  ? 'text-slate-600 hover:text-amber-600'
+                  : 'text-amber-300/90 hover:text-amber-200'
+            }`}
             aria-label="FASHART IA"
           >
-            <div
-              className={`w-10 h-8 rounded-xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-105 shrink-0 ${
-                nav === 'stylist'
-                  ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-rose-400 text-[#05102E] ring-2 ring-amber-200/60'
-                  : 'bg-gradient-to-r from-amber-400 to-amber-500 text-[#05102E] shadow-amber-500/30'
-              }`}
-            >
-              <Sparkles className="w-4 h-4 shrink-0" />
-            </div>
-            <span
-              className={`text-[10px] leading-none font-bold ${
-                nav === 'stylist'
-                  ? 'text-amber-500 dark:text-amber-300'
-                  : 'text-amber-600 dark:text-amber-300'
-              }`}
-            >
-              {t.navAi}
-            </span>
+            {nav === 'stylist' && (
+              <span className="absolute top-0 w-7 h-[2px] rounded-full bg-gradient-to-r from-amber-300 via-white to-yellow-400 shadow-[0_0_8px_rgba(251,191,36,0.95)]" />
+            )}
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span className="text-[9px] leading-none font-semibold tracking-wide">{t.navAi}</span>
           </button>
 
-          {/* 5. Favoris */}
-          <button
-            type="button"
-            onClick={() => setNav('saved')}
-            className={`flex flex-col items-center justify-center h-full gap-0.5 rounded-xl transition-all ${
-              nav === 'saved'
-                ? 'text-rose-500 dark:text-rose-300 font-bold'
-                : isLight
-                  ? 'text-slate-500 hover:text-blue-700'
-                  : 'text-sky-200/80 hover:text-white'
-            }`}
-          >
-            <div
-              className={`w-8 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                nav === 'saved' ? 'bg-rose-500/20 border border-rose-400/50' : ''
-              }`}
-            >
-              <Bookmark className="w-4 h-4 shrink-0" />
-            </div>
-            <span className="text-[10px] leading-none">{t.navSaved}</span>
-          </button>
-
-          {/* 6. Atelier / Compte */}
+          {/* 5. Profil (Mes posts + Favoris + J'aime) */}
           <button
             type="button"
             onClick={() => setNav('profile')}
-            className={`flex flex-col items-center justify-center h-full gap-0.5 rounded-xl transition-all ${
-              nav === 'profile'
+            className={`relative flex flex-col items-center justify-center h-full gap-0.5 transition-all ${
+              nav === 'profile' || nav === 'saved'
                 ? 'text-blue-600 dark:text-sky-300 font-bold'
                 : isLight
                   ? 'text-slate-500 hover:text-blue-700'
-                  : 'text-sky-200/80 hover:text-white'
+                  : 'text-sky-200/75 hover:text-white'
             }`}
           >
-            <div
-              className={`w-8 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                nav === 'profile'
-                  ? 'bg-blue-500/20 border border-blue-400/50'
-                  : ''
-              }`}
-            >
-              {authReady && user ? (
-                <Palette className="w-4 h-4 shrink-0" />
-              ) : (
-                <UserIcon className="w-4 h-4 shrink-0" />
-              )}
-            </div>
-            <span className="text-[10px] leading-none">
+            {(nav === 'profile' || nav === 'saved') && (
+              <span className="absolute top-0 w-7 h-[2px] rounded-full bg-gradient-to-r from-blue-400 via-white to-cyan-400 shadow-[0_0_8px_rgba(56,189,248,0.95)]" />
+            )}
+            {authReady && user ? (
+              <Palette className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <UserIcon className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="text-[9px] leading-none tracking-wide">
               {authReady && user ? t.navProfile : t.account}
             </span>
           </button>
         </div>
       </nav>
+
+      {/* Slide-Over Details, Comments & FASHART IA Drawer (Root-level so never blocked by <nav>) */}
+      <ContextDrawerPanel
+        post={activePost}
+        creatorProfile={activeCreatorProfile}
+        activeTab={drawerTab}
+        onTabChange={setDrawerTab}
+        comments={activeComments}
+        isLoadingComments={loadingComments}
+        isFollowing={activePost ? followingSet.has(activePost.authorId) : false}
+        isOwnPost={Boolean(user && activePost && activePost.authorId === user.uid)}
+        isSignedIn={Boolean(user)}
+        lang={lang}
+        theme={theme}
+        onToggleFollow={handleToggleFollow}
+        onSubmitComment={handleSubmitComment}
+        onRequireAuth={handleSignIn}
+        onSelectTag={handleSelectTag}
+        stylistMessages={stylistMessages}
+        onStylistMessagesChange={setStylistMessages}
+        workspaceContext={workspaceContext}
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+      />
+
+      {/* Luxury Styled Share & WhatsApp Pro Modal */}
+      {shareModalPost && (
+        <div
+          className="fixed inset-0 z-[60] bg-[#020716]/80 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setShareModalPost(null)}
+        >
+          <div
+            className={`relative w-full max-w-sm rounded-3xl border p-5 space-y-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden ${
+              isLight
+                ? 'bg-gradient-to-br from-white via-[#f4fff9] to-[#eef4ff] border-emerald-300/70 text-slate-900'
+                : 'bg-gradient-to-br from-[#06183a] via-[#041d29] to-[#020817] border-emerald-400/40 text-white'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#075E54] via-[#25D366] to-emerald-300 flex items-center justify-center shadow-[0_0_18px_rgba(37,211,102,0.55)] ring-1 ring-amber-200/70">
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1.01-.33-1.74-.64-3.06-1.32-5.06-4.41-5.21-4.61-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.12.08.73-.16 1.41z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-editorial text-xl leading-tight">
+                    {lang === 'en' ? 'WhatsApp Pro & Share' : 'WhatsApp Pro & Partage'}
+                  </h3>
+                  <p className="text-[11px] text-emerald-400 font-semibold">
+                    FASHART BUSINESS · {shareModalPost.city}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareModalPost(null)}
+                className="p-1.5 rounded-xl hover:bg-emerald-500/15"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Post Card Preview */}
+            <div
+              className={`p-2.5 rounded-2xl border flex items-center gap-3 ${
+                isLight
+                  ? 'bg-white/90 border-emerald-200'
+                  : 'bg-[#041026]/85 border-emerald-400/25'
+              }`}
+            >
+              <div className="w-12 h-14 rounded-xl overflow-hidden bg-black shrink-0 border border-amber-300/40">
+                {shareModalPost.mediaType === 'image' ? (
+                  <img
+                    src={shareModalPost.mediaUrl}
+                    alt={shareModalPost.authorName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <video
+                    src={shareModalPost.mediaUrl}
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold truncate">{shareModalPost.authorName}</p>
+                <p className="text-[11px] text-amber-400 font-medium truncate">
+                  {getCategoryLabel(shareModalPost.category, lang)}
+                </p>
+                <p className="text-[11px] opacity-75 line-clamp-1">{shareModalPost.caption}</p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <a
+                href={formatWhatsappShareLink(
+                  shareModalPost,
+                  typeof window !== 'undefined'
+                    ? window.location.href
+                    : 'https://fashart.business',
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#075E54] via-[#25D366] to-emerald-400 hover:brightness-105 text-white text-xs font-bold flex items-center justify-between border border-amber-200/60 shadow-[0_0_24px_rgba(37,211,102,0.45)] transition-all"
+              >
+                <span>
+                  {lang === 'en'
+                    ? 'Send this post on WhatsApp'
+                    : 'Envoyer ce poste sur WhatsApp'}
+                </span>
+                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white shrink-0" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1.01-.33-1.74-.64-3.06-1.32-5.06-4.41-5.21-4.61-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.12.08.73-.16 1.41z" />
+                </svg>
+              </a>
+
+              {shareModalPost.contactWhatsapp && (
+                <a
+                  href={formatWhatsappLink(
+                    shareModalPost.contactWhatsapp,
+                    shareModalPost.category,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 rounded-2xl border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between transition-colors"
+                >
+                  <span className="truncate pr-2">
+                    {lang === 'en'
+                      ? `Chat with ${shareModalPost.authorName} (${shareModalPost.contactWhatsapp})`
+                      : `Écrire à ${shareModalPost.authorName} (${shareModalPost.contactWhatsapp})`}
+                  </span>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1.01-.33-1.74-.64-3.06-1.32-5.06-4.41-5.21-4.61-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.12.08.73-.16 1.41z" />
+                  </svg>
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  void handleShare(shareModalPost);
+                  setShareModalPost(null);
+                }}
+                className={`w-full py-2.5 px-4 rounded-2xl border text-xs font-medium flex items-center justify-between transition-colors ${
+                  isLight
+                    ? 'bg-white border-blue-200 hover:bg-blue-50'
+                    : 'bg-[#040D28] border-blue-400/30 hover:bg-blue-900/50'
+                }`}
+              >
+                <span>{lang === 'en' ? 'Copy post link' : 'Copier le lien du poste'}</span>
+                <Copy className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Publish Photo / Video + Custom Music Modal (Accessible directly for all creators) */}
       <PublishLookModal
@@ -1845,27 +1718,30 @@ function FashartBusinessApp() {
           setSelectedUniverse('all');
           setSelectedCategory('Toutes');
           setShowWelcomeModal(false);
+          setJustEntered(true);
+          window.setTimeout(() => setJustEntered(false), 600);
           showToast(
             lang === 'en'
               ? 'Welcome to FASHART BUSINESS'
               : 'Bienvenue sur FASHART BUSINESS',
           );
         }}
-        onChooseWorkspace={async ({ category, studioName, connectGoogle }) => {
-          const next: EntryChoiceState = { mode: 'workspace', category, studioName };
+        onChooseWorkspace={async ({ category, specialty, studioName, connectGoogle }) => {
+          const next: EntryChoiceState = { mode: 'workspace', category, specialty, studioName };
           setEntryChoice(next);
           localStorage.setItem(ENTRY_CHOICE_KEY, JSON.stringify(next));
           setSelectedUniverse(getCategoryUniverse(category));
           setSelectedCategory(category);
           setActiveIndex(0);
+          const displayField = specialty || getCategoryLabel(category, lang);
           setStylistMessages([
             {
               id: `ws_${Date.now()}`,
               role: 'model',
               text:
                 lang === 'en'
-                  ? `Workspace ready${studioName ? ` for ${studioName}` : ''} (${getCategoryLabel(category, lang)}). I am FASHART IA: ask me anything about your creative craft or business growth.`
-                  : `Poste de travail activé${studioName ? ` pour ${studioName}` : ''} (${category}). Je suis FASHART IA : prêt à vous accompagner dans votre domaine.`,
+                  ? `Workspace ready${studioName ? ` for ${studioName}` : ''} (${displayField}). I am FASHART IA: ask me anything about your creative craft or business growth.`
+                  : `Poste de travail activé${studioName ? ` pour ${studioName}` : ''} (${displayField}). Je suis FASHART IA : prêt à vous accompagner dans votre domaine.`,
             },
           ]);
           if (connectGoogle && !user) {
@@ -1876,7 +1752,7 @@ function FashartBusinessApp() {
                 displayName: studioName || prof.displayName,
                 handle: prof.handle,
                 bio: prof.bio,
-                styleSignature: category,
+                styleSignature: displayField.slice(0, 60),
               });
             } catch (err) {
               console.error(err);
@@ -1886,24 +1762,42 @@ function FashartBusinessApp() {
               displayName: studioName || userProfile.displayName,
               handle: userProfile.handle,
               bio: userProfile.bio,
-              styleSignature: category,
+              styleSignature: displayField.slice(0, 60),
             });
             setUserProfile((prev) =>
               prev
                 ? {
                     ...prev,
                     displayName: studioName || prev.displayName,
-                    styleSignature: category,
+                    styleSignature: displayField.slice(0, 60),
                   }
                 : prev,
             );
           }
           setShowWelcomeModal(false);
+          setJustEntered(true);
+          window.setTimeout(() => setJustEntered(false), 600);
           showToast(
             lang === 'en'
-              ? `${getCategoryLabel(category, lang)} workspace ready`
-              : `Espace ${category} prêt`,
+              ? `${displayField} workspace ready`
+              : `Espace ${displayField} prêt`,
           );
+        }}
+      />
+
+      {/* World Directory Modal (All 14 Art Families / 248 Specialties & 14 Global Business Families) */}
+      <DomainsDirectoryModal
+        isOpen={directoryOpen}
+        lang={lang}
+        theme={theme}
+        onClose={() => setDirectoryOpen(false)}
+        onSelectSpecialty={(coreCategory, specialty, universe) => {
+          setNav('passale');
+          setPassaleScope('for-you');
+          setSelectedUniverse(universe);
+          setSelectedCategory(coreCategory);
+          setActiveIndex(0);
+          showToast(specialty);
         }}
       />
 

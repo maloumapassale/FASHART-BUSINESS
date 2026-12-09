@@ -33,11 +33,11 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full border border-blue-400/20 bg-[#071436] rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src="/assets/aistudio/sert_98dabe28.png"
-                alt="Logo MALENA AI"
-                className="w-10 h-10 rounded-xl bg-white p-1 object-contain shrink-0"
+                src="/assets/fashart_business_logo.jpg"
+                alt="Logo FASHART BUSINESS"
+                className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shrink-0"
               />
-              <p className="font-editorial text-2xl tracking-tight text-white">MALENA AI</p>
+              <p className="font-editorial text-2xl tracking-tight text-white">FASHART BUSINESS</p>
             </div>
             <p className="text-sm text-slate-200 leading-relaxed">
               L’application a rencontré une interruption temporaire lors de la synchronisation.

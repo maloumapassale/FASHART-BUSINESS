@@ -26,6 +26,7 @@ interface ExploreGridViewProps {
   onSelectCategory: (cat: FashionCategory | 'Toutes') => void;
   onSearchChange: (q: string) => void;
   onOpenPostInFeed: (postId: string) => void;
+  onOpenDirectory?: () => void;
 }
 
 export function ExploreGridView({
@@ -42,6 +43,7 @@ export function ExploreGridView({
   onSelectCategory,
   onSearchChange,
   onOpenPostInFeed,
+  onOpenDirectory,
 }: ExploreGridViewProps) {
   const t = UI_COPY[lang];
   const isLight = theme === 'light';
@@ -68,6 +70,7 @@ export function ExploreGridView({
       post.authorHandle.toLowerCase().includes(normalizedQuery) ||
       post.city.toLowerCase().includes(normalizedQuery) ||
       post.category.toLowerCase().includes(normalizedQuery) ||
+      post.season.toLowerCase().includes(normalizedQuery) ||
       post.piecesSummary.toLowerCase().includes(normalizedQuery) ||
       post.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery))
     );
@@ -75,11 +78,11 @@ export function ExploreGridView({
 
   return (
     <section
-      className={`flex-1 h-full overflow-y-auto px-4 sm:px-8 pt-6 pb-24 ${
+      className={`flex-1 h-full w-full overflow-y-auto px-4 sm:px-8 pt-6 pb-24 ${
         isLight ? 'bg-[#F4F7FF] text-slate-900' : 'bg-[#03091B] text-white'
       }`}
     >
-      <div className="max-w-6xl mx-auto space-y-5">
+      <div className="w-full space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-blue-400/20 pb-5">
           <div>
             <p className={`text-xs font-medium mb-1 ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
@@ -177,6 +180,15 @@ export function ExploreGridView({
                 {u.label}
               </button>
             ))}
+            {onOpenDirectory && (
+              <button
+                type="button"
+                onClick={onOpenDirectory}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 transition-colors"
+              >
+                {lang === 'en' ? 'All Fields Directory (400+)' : 'Répertoire complet (400+)'}
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -234,7 +246,7 @@ export function ExploreGridView({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
             {filtered.map((post) => (
               <button
                 key={post.id}
