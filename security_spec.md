@@ -5,7 +5,7 @@
 2. Public creator metadata lives in `/publicProfiles/{userId}` with `isPublic == true` and contains zero PII.
 3. Every `/posts/{postId}` document must have `authorId == request.auth.uid`, valid fashion category (`Haute Couture`, `Streetwear`, `Minimalisme`, `Vintage & Archives`, `Tailoring`, `Accessoires`), strict string bounds, `visibility == 'public'`, initial counters (`likesCount == 0`, `commentsCount == 0`, `savesCount == 0`), and `createdAt == request.time`.
 4. Engagement counters on `/posts/{postId}` (`likesCount`, `savesCount`, `commentsCount`) may only increment or decrement by `1` atomically alongside the corresponding subcollection write (`existsAfter` / `!existsAfter`).
-5. Comments under `/posts/{postId}/comments/{commentId}` require the parent post to exist (`exists(...)`), `authorId == request.auth.uid`, and `createdAt == request.time`.
+5. Comments under `/posts/{postId}/comments/{commentId}` require the parent post to exist (`exists(...)`), `authorId == request.auth.uid`, and `createdAt == request.time`. Global shared comments under `/publicComments/{commentId}` allow verified users (`request.auth.token.email_verified == true`) to comment on any public or curated showcase (`postVisibility == 'public'`, `authorId == request.auth.uid`, `createdAt == request.time`), readable by everyone.
 6. All document IDs (`userId`, `postId`, `commentId`, `targetUserId`) must match `^[a-zA-Z0-9_\-]+$` with length `<= 128`.
 7. Verified email (`request.auth.token.email_verified == true`) is required for all write operations.
 

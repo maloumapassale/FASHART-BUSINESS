@@ -7,7 +7,7 @@ import {
   getDocs,
   increment,
   limit,
-  orderBy,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -150,37 +150,38 @@ export async function fetchPublicPosts(): Promise<FashionPost[]> {
     const q = query(
       collection(db, path),
       where('visibility', '==', 'public'),
-      orderBy('createdAt', 'desc'),
-      limit(30),
+      limit(60),
     );
     const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        id: docSnap.id,
-        authorId: String(d.authorId),
-        authorName: String(d.authorName),
-        authorHandle: String(d.authorHandle),
-        caption: String(d.caption),
-        category: d.category as FashionCategory,
-        season: String(d.season),
-        city: String(d.city),
-        soundTitle: String(d.soundTitle),
-        musicUrl: d.musicUrl ? String(d.musicUrl) : '',
-        mediaType: d.mediaType === 'video' ? 'video' : 'image',
-        mediaUrl: String(d.mediaUrl),
-        accentColor: String(d.accentColor || '#9f1239'),
-        tags: Array.isArray(d.tags) ? d.tags.map(String).slice(0, FIELD_LIMITS.tagsMaxCount) : [],
-        piecesSummary: String(d.piecesSummary || ''),
-        contactWhatsapp: String(d.contactWhatsapp || ''),
-        visibility: 'public',
-        likesCount: Number(d.likesCount || 0),
-        commentsCount: Number(d.commentsCount || 0),
-        savesCount: Number(d.savesCount || 0),
-        createdAtMs: toMillis(d.createdAt),
-        isCurated: false,
-      };
-    });
+    return snap.docs
+      .map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          authorId: String(d.authorId),
+          authorName: String(d.authorName),
+          authorHandle: String(d.authorHandle),
+          caption: String(d.caption),
+          category: d.category as FashionCategory,
+          season: String(d.season),
+          city: String(d.city),
+          soundTitle: String(d.soundTitle),
+          musicUrl: d.musicUrl ? String(d.musicUrl) : '',
+          mediaType: d.mediaType === 'video' ? ('video' as const) : ('image' as const),
+          mediaUrl: String(d.mediaUrl),
+          accentColor: String(d.accentColor || '#9f1239'),
+          tags: Array.isArray(d.tags) ? d.tags.map(String).slice(0, FIELD_LIMITS.tagsMaxCount) : [],
+          piecesSummary: String(d.piecesSummary || ''),
+          contactWhatsapp: String(d.contactWhatsapp || ''),
+          visibility: 'public' as const,
+          likesCount: Number(d.likesCount || 0),
+          commentsCount: Number(d.commentsCount || 0),
+          savesCount: Number(d.savesCount || 0),
+          createdAtMs: toMillis(d.createdAt),
+          isCurated: false,
+        };
+      })
+      .sort((a, b) => b.createdAtMs - a.createdAtMs);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -353,19 +354,22 @@ export async function toggleBookmarkPost(
   }
 }
 
-export async function fetchPostComments(postId: string): Promise<FashionComment[]> {
-  const path = `posts/${postId}/comments`;
+export async function fetchPostComments(
+  postId: string,
+  includeLegacySubcollection = true,
+): Promise<FashionComment[]> {
+  const byId = new Map<string, FashionComment>();
   try {
-    const q = query(
-      collection(db, path),
+    const publicQ = query(
+      collection(db, 'publicComments'),
       where('postVisibility', '==', 'public'),
-      orderBy('createdAt', 'desc'),
-      limit(40),
+      where('postId', '==', postId),
+      limit(60),
     );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => {
+    const publicSnap = await getDocs(publicQ);
+    publicSnap.docs.forEach((d) => {
       const data = d.data();
-      return {
+      byId.set(d.id, {
         id: d.id,
         postId: String(data.postId),
         authorId: String(data.authorId),
@@ -373,11 +377,75 @@ export async function fetchPostComments(postId: string): Promise<FashionComment[
         authorHandle: String(data.authorHandle),
         text: String(data.text),
         createdAtMs: toMillis(data.createdAt),
-      };
+      });
     });
+
+    if (includeLegacySubcollection && !postId.startsWith('curated_') && !postId.startsWith('local_')) {
+      try {
+        const legacyQ = query(
+          collection(db, `posts/${postId}/comments`),
+          where('postVisibility', '==', 'public'),
+          limit(40),
+        );
+        const legacySnap = await getDocs(legacyQ);
+        legacySnap.docs.forEach((d) => {
+          if (!byId.has(d.id)) {
+            const data = d.data();
+            byId.set(d.id, {
+              id: d.id,
+              postId: String(data.postId),
+              authorId: String(data.authorId),
+              authorName: String(data.authorName),
+              authorHandle: String(data.authorHandle),
+              text: String(data.text),
+              createdAtMs: toMillis(data.createdAt),
+            });
+          }
+        });
+      } catch {
+        // Legacy subcollection optional fallback
+      }
+    }
+
+    return Array.from(byId.values()).sort((a, b) => b.createdAtMs - a.createdAtMs);
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+    handleFirestoreError(error, OperationType.LIST, `publicComments`);
   }
+}
+
+export function subscribePostComments(
+  postId: string,
+  onComments: (comments: FashionComment[]) => void,
+): () => void {
+  const q = query(
+    collection(db, 'publicComments'),
+    where('postVisibility', '==', 'public'),
+    where('postId', '==', postId),
+    limit(60),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: FashionComment[] = snap.docs
+        .map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            postId: String(data.postId),
+            authorId: String(data.authorId),
+            authorName: String(data.authorName),
+            authorHandle: String(data.authorHandle),
+            text: String(data.text),
+            createdAtMs: toMillis(data.createdAt),
+          };
+        })
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onComments(list);
+    },
+    (err) => {
+      console.error('Comments live subscription error:', err);
+    },
+  );
 }
 
 export async function addFashionComment(input: {
@@ -386,6 +454,7 @@ export async function addFashionComment(input: {
   authorName: string;
   authorHandle: string;
   text: string;
+  isCommunityPost?: boolean;
 }): Promise<FashionComment> {
   const topicCheck = validateFashionTopic(input.text);
   if (!topicCheck.valid) {
@@ -393,32 +462,37 @@ export async function addFashionComment(input: {
   }
 
   const commentId = `com_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const path = `posts/${input.postId}/comments/${commentId}`;
+  const path = `publicComments/${commentId}`;
+  const cleanName = input.authorName.trim().slice(0, FIELD_LIMITS.displayNameMax) || 'Créateur';
+  const cleanHandle = input.authorHandle.trim().slice(0, FIELD_LIMITS.handleMax) || '@createur';
+  const cleanText = input.text.trim().slice(0, FIELD_LIMITS.commentMax);
 
   try {
     const batch = writeBatch(db);
-    batch.set(doc(db, 'posts', input.postId, 'comments', commentId), {
+    batch.set(doc(db, 'publicComments', commentId), {
       postId: input.postId,
       postVisibility: 'public',
       authorId: input.authorId,
-      authorName: input.authorName.trim().slice(0, FIELD_LIMITS.displayNameMax) || 'Créateur',
-      authorHandle: input.authorHandle.trim().slice(0, FIELD_LIMITS.handleMax) || '@createur',
-      text: input.text.trim().slice(0, FIELD_LIMITS.commentMax),
+      authorName: cleanName,
+      authorHandle: cleanHandle,
+      text: cleanText,
       createdAt: serverTimestamp(),
     });
-    batch.update(doc(db, 'posts', input.postId), {
-      commentsCount: increment(1),
-      updatedAt: serverTimestamp(),
-    });
+    if (input.isCommunityPost && !input.postId.startsWith('curated_') && !input.postId.startsWith('local_')) {
+      batch.update(doc(db, 'posts', input.postId), {
+        commentsCount: increment(1),
+        updatedAt: serverTimestamp(),
+      });
+    }
     await batch.commit();
 
     return {
       id: commentId,
       postId: input.postId,
       authorId: input.authorId,
-      authorName: input.authorName,
-      authorHandle: input.authorHandle,
-      text: input.text.trim().slice(0, FIELD_LIMITS.commentMax),
+      authorName: cleanName,
+      authorHandle: cleanHandle,
+      text: cleanText,
       createdAtMs: Date.now(),
     };
   } catch (error) {

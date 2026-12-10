@@ -30,6 +30,7 @@ interface ContextDrawerPanelProps {
   onSubmitComment: (post: FashionPost, text: string) => Promise<void>;
   onRequireAuth: () => void;
   onSelectTag: (tag: string) => void;
+  onOpenAuthorPortfolio?: (authorId: string) => void;
   stylistMessages: StylistMessage[];
   onStylistMessagesChange: (updater: (prev: StylistMessage[]) => StylistMessage[]) => void;
   workspaceContext?: { category: string; studioName?: string } | null;
@@ -53,6 +54,7 @@ export function ContextDrawerPanel({
   onSubmitComment,
   onRequireAuth,
   onSelectTag,
+  onOpenAuthorPortfolio,
   stylistMessages,
   onStylistMessagesChange,
   workspaceContext,
@@ -65,6 +67,7 @@ export function ContextDrawerPanel({
   const [commentError, setCommentError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const commentInputRef = useRef<HTMLInputElement | null>(null);
+  const commentsScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (isOpen && activeTab === 'comments') {
@@ -97,6 +100,9 @@ export function ContextDrawerPanel({
     try {
       await onSubmitComment(post, trimmed);
       setCommentText('');
+      window.setTimeout(() => {
+        commentsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 60);
     } catch (err) {
       setCommentError(
         err instanceof Error
@@ -133,12 +139,23 @@ export function ContextDrawerPanel({
           }`}
         >
           <div className="flex items-center justify-between gap-3 mb-3">
-            <div className="min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenAuthorPortfolio) {
+                  onOpenAuthorPortfolio(post.authorId);
+                  onClose();
+                }
+              }}
+              className="min-w-0 text-left group"
+            >
               <p className={`text-[11px] font-medium truncate ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
                 FASHART BUSINESS · {getCategoryLabel(post.category, lang)}
               </p>
-              <h2 className="font-editorial text-xl truncate">{post.authorName}</h2>
-            </div>
+              <h2 className="font-editorial text-xl truncate group-hover:text-amber-400 transition-colors">
+                {post.authorName}
+              </h2>
+            </button>
             <button
               type="button"
               onClick={onClose}
@@ -197,7 +214,7 @@ export function ContextDrawerPanel({
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>
-                {t.comments} ({formatCompactCount(post.commentsCount)})
+                {t.comments} ({formatCompactCount(Math.max(post.commentsCount, comments.length))})
               </span>
             </button>
           </div>
@@ -218,7 +235,18 @@ export function ContextDrawerPanel({
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-blue-400/20">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold truncate">{post.authorHandle}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onOpenAuthorPortfolio) {
+                        onOpenAuthorPortfolio(post.authorId);
+                        onClose();
+                      }
+                    }}
+                    className="text-sm font-semibold truncate hover:text-amber-400 transition-colors"
+                  >
+                    {post.authorHandle}
+                  </button>
                   {creatorProfile && (
                     <span className="text-xs text-sky-400 font-mono-tabular">
                       · {formatCompactCount(creatorProfile.followersCount)}
@@ -319,14 +347,14 @@ export function ContextDrawerPanel({
           </div>
         ) : (
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-              {isLoadingComments ? (
+            <div ref={commentsScrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+              {isLoadingComments && comments.length === 0 ? (
                 <p className="text-xs text-sky-400 py-8 text-center">...</p>
               ) : comments.length === 0 ? (
                 <div className="py-10 text-center space-y-2">
                   <MessageCircle className="w-7 h-7 text-sky-400 mx-auto" strokeWidth={1.5} />
                   <p className="text-sm">
-                    {lang === 'en' ? 'No comments yet' : 'Aucun commentaire pour le moment'}
+                    {lang === 'en' ? 'No comments yet — be the first!' : 'Aucun commentaire — soyez le premier !'}
                   </p>
                 </div>
               ) : (
@@ -347,6 +375,22 @@ export function ContextDrawerPanel({
                     <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
                       {comment.text}
                     </p>
+                    {comment.isLocalOnly && !isSignedIn && (
+                      <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px]">
+                        <span className="text-amber-400/90">
+                          {lang === 'en'
+                            ? 'Saved on this device · Sign in with Google to share publicly'
+                            : 'Visible ici · Connectez Google pour publier à tout le monde'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={onRequireAuth}
+                          className="text-sky-400 hover:underline font-semibold shrink-0"
+                        >
+                          Google
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
@@ -360,7 +404,6 @@ export function ContextDrawerPanel({
             >
               {commentError && <p className="text-xs text-rose-400 leading-snug">{commentError}</p>}
 
-              {/* Quick Pro Comment Chips */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 {(lang === 'en'
                   ? ['Impressive work! 👏', 'Interested for collaboration 🤝', 'Love the music 🎵', 'WhatsApp details please 📲']
@@ -384,21 +427,27 @@ export function ContextDrawerPanel({
                 ))}
               </div>
 
-              {!isSignedIn && (
-                <div className="flex items-center justify-between gap-2 text-[11px] opacity-80">
-                  <span>
+              {!isSignedIn ? (
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="opacity-80">
                     {lang === 'en'
-                      ? 'Commenting in studio mode'
-                      : 'Commentaire instantané activé'}
+                      ? 'Sign in with Google so everyone worldwide sees your comments'
+                      : 'Connectez Google pour que tout le monde voie vos commentaires'}
                   </span>
                   <button
                     type="button"
                     onClick={onRequireAuth}
-                    className="text-blue-400 hover:underline font-medium"
+                    className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500 shrink-0"
                   >
                     {t.enterGoogle}
                   </button>
                 </div>
+              ) : (
+                <p className="text-[11px] text-emerald-400 font-medium">
+                  {lang === 'en'
+                    ? 'Connected · Your comments appear live for all users'
+                    : 'Connecté · Vos commentaires sont visibles en direct par tous'}
+                </p>
               )}
 
               <div className="flex items-center gap-2">

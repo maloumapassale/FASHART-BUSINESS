@@ -5,6 +5,9 @@ export type AppTheme = 'dark' | 'light';
 
 export interface AudioPreset {
   id: string;
+  artist: string;
+  genreFr: string;
+  genreEn: string;
   titleFr: string;
   titleEn: string;
   url: string;
@@ -12,25 +15,73 @@ export interface AudioPreset {
 
 export const AUDIO_PRESETS: AudioPreset[] = [
   {
+    id: 'gims_classique',
+    artist: 'Maître Gims',
+    genreFr: 'Musique Classique · Symphonie',
+    genreEn: 'Classical · Symphony',
+    titleFr: 'Maître Gims · Symphonie Classique (Violons & Piano)',
+    titleEn: 'Maître Gims · Classical Symphony (Strings & Piano)',
+    url: '/assets/audio/gims_classique_symphonie.mp3',
+  },
+  {
+    id: 'celine_dion_ballade',
+    artist: 'Céline Dion',
+    genreFr: 'Ballade Vocale & Orchestre',
+    genreEn: 'Grand Ballad & Orchestra',
+    titleFr: 'Céline Dion · Ballade Piano & Cordes',
+    titleEn: 'Céline Dion · Piano & Strings Ballad',
+    url: '/assets/audio/celine_dion_ballade.mp3',
+  },
+  {
+    id: 'dadju_afro_love',
+    artist: 'Dadju',
+    genreFr: 'Afro-R&B · Paris-Kinshasa',
+    genreEn: 'Afro-R&B · Paris-Kinshasa',
+    titleFr: 'Dadju · Afro-Love Studio',
+    titleEn: 'Dadju · Afro-Love Studio',
+    url: '/assets/audio/dadju_afro_love.mp3',
+  },
+  {
+    id: 'gims_afro_pop',
+    artist: 'Maître Gims',
+    genreFr: 'Afro-Pop Prestige',
+    genreEn: 'Afro-Pop Prestige',
+    titleFr: 'Maître Gims · Afro-Pop Prestige',
+    titleEn: 'Maître Gims · Afro-Pop Prestige',
+    url: '/assets/audio/gims_afro_pop.mp3',
+  },
+  {
     id: 'kora_balafon',
+    artist: 'Mandé Acoustique',
+    genreFr: 'Traditionnel & Kora',
+    genreEn: 'Traditional & Kora',
     titleFr: 'Kora & Balafon Doux',
     titleEn: 'Soft Kora & Balafon',
     url: '/assets/audio/kora_balafon_doux.mp3',
   },
   {
     id: 'afrobeat_chill',
+    artist: 'Lagos Beats',
+    genreFr: 'Afrobeat Moderne',
+    genreEn: 'Modern Afrobeat',
     titleFr: 'Afrobeat Chill Studio',
     titleEn: 'Afrobeat Chill Studio',
     url: '/assets/audio/afrobeat_chill_studio.mp3',
   },
   {
     id: 'rumba_kinshasa',
+    artist: 'Rumba Congo',
+    genreFr: 'Rumba Acoustique',
+    genreEn: 'Acoustic Rumba',
     titleFr: 'Rumba Guitare Kinshasa',
     titleEn: 'Kinshasa Rumba Guitar',
     url: '/assets/audio/rumba_guitare_kinshasa.mp3',
   },
   {
     id: 'piano_business',
+    artist: 'Passale Lounge',
+    genreFr: 'Lounge Executive',
+    genreEn: 'Executive Lounge',
     titleFr: 'Piano Business Lounge',
     titleEn: 'Business Lounge Piano',
     url: '/assets/audio/piano_business_lounge.mp3',

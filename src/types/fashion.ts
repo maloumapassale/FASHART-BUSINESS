@@ -131,6 +131,7 @@ export interface FashionComment {
   authorHandle: string;
   text: string;
   createdAtMs: number;
+  isLocalOnly?: boolean;
 }
 
 export interface PublicCreatorProfile {

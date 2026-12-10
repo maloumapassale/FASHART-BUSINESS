@@ -1,4 +1,9 @@
 import { FashionComment, FashionPost, PublicCreatorProfile } from '../types/fashion';
+import starGimsClassicImg from '../assets/images/star_gims_classic_1796888605265.jpg';
+import starCelineVocalImg from '../assets/images/star_celine_vocal_1796888604259.jpg';
+import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796888604718.jpg';
+import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796888603911.jpg';
+import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796888603192.jpg';
 import worldParisCoutureImg from '../assets/images/world_paris_couture_1796823224931.jpg';
 import worldNewYorkFinanceImg from '../assets/images/world_newyork_finance_1796823225666.jpg';
 import worldTokyoNeonArtImg from '../assets/images/world_tokyo_neon_art_1796823226291.jpg';
@@ -7,6 +12,110 @@ import worldGizaPyramidsImg from '../assets/images/world_giza_pyramids_179682322
 import worldLouvreArtImg from '../assets/images/world_louvre_art_1796823227932.jpg';
 
 export const CURATED_LOOKS: FashionPost[] = [
+  {
+    id: 'curated_star_gims_musique_classique',
+    authorId: 'creator_gims_classique',
+    authorName: 'Maître Gims',
+    authorHandle: '@gims.officiel',
+    caption:
+      'Musique Classique & Symphonie : Maître Gims réinvente l’opéra et la musique classique avec orchestre à cordes, piano à queue et élégance haute couture entre Paris et Kinshasa.',
+    category: 'Musique & Performance',
+    season: 'Exposition 2026',
+    city: 'Paris',
+    soundTitle: 'Maître Gims · Symphonie Classique (Violons & Piano)',
+    musicUrl: '/assets/audio/gims_classique_symphonie.mp3',
+    mediaType: 'image',
+    mediaUrl: starGimsClassicImg,
+    accentColor: '#eab308',
+    tags: ['gims', 'musiqueclassique', 'symphonie', 'opera'],
+    piecesSummary:
+      'Orchestre Philharmonique | Arrangement cordes, violoncelle & piano classique | Gala Paris-Kinshasa ; Couture Scène | Redingote velours brodée or | Pièce unique',
+    contactWhatsapp: '+33 6 44 82 19 00',
+    visibility: 'public',
+    likesCount: 142500,
+    commentsCount: 2,
+    savesCount: 41800,
+    createdAtMs: 1765240800000,
+    isCurated: true,
+  },
+  {
+    id: 'curated_video_haute_couture_defile',
+    authorId: 'creator_paris_maison',
+    authorName: 'Camille Laurent',
+    authorHandle: '@camille.paris',
+    caption:
+      'Vidéo Atelier Haute Couture : drapé sculptural, broderies d’or et silhouettes de défilé internationales pour les maisons créatives sur Passale.',
+    category: 'Haute Couture',
+    season: 'Collection 2026',
+    city: 'Paris',
+    soundTitle: 'Céline Dion · Ballade Piano & Cordes',
+    musicUrl: '/assets/audio/celine_dion_ballade.mp3',
+    mediaType: 'video',
+    mediaUrl: '/assets/videos/video_haute_couture.mp4',
+    accentColor: '#e11d48',
+    tags: ['hautecouture', 'video', 'paris', 'defile'],
+    piecesSummary:
+      'Maison Laurent | Robe du soir plissée or & satin de soie | Édition Défilé ; Sur-mesure | Commandes internationales Fashion Week | Contact direct',
+    contactWhatsapp: '+33 6 12 45 89 30',
+    visibility: 'public',
+    likesCount: 118400,
+    commentsCount: 1,
+    savesCount: 33200,
+    createdAtMs: 1765240600000,
+    isCurated: true,
+  },
+  {
+    id: 'curated_star_celine_dion_vocal',
+    authorId: 'creator_celine_diva',
+    authorName: 'Céline Dion',
+    authorHandle: '@celinedion',
+    caption:
+      'Voix Légendaire & Scène Mondiale : performance orchestrale sous lustres de cristal, portée par la puissance émotionnelle de la grande ballade classique et symphonique.',
+    category: 'Musique & Performance',
+    season: 'Exposition 2026',
+    city: 'Paris',
+    soundTitle: 'Céline Dion · Ballade Piano & Cordes',
+    musicUrl: '/assets/audio/celine_dion_ballade.mp3',
+    mediaType: 'image',
+    mediaUrl: starCelineVocalImg,
+    accentColor: '#eab308',
+    tags: ['celinedion', 'chant', 'ballade', 'concert'],
+    piecesSummary:
+      'Tournée Mondiale | Arrangement symphonique grand piano & chœurs | Scène Arena ; Robe Scène | Couture perlée argent-champagne | Haute Couture',
+    contactWhatsapp: '+1 514 555 0182',
+    visibility: 'public',
+    likesCount: 158200,
+    commentsCount: 2,
+    savesCount: 49500,
+    createdAtMs: 1765240400000,
+    isCurated: true,
+  },
+  {
+    id: 'curated_star_dadju_afrolove',
+    authorId: 'creator_dadju_studio',
+    authorName: 'Dadju',
+    authorHandle: '@dadju',
+    caption:
+      'Studio Afro-Love Paris-Kinshasa : Dadju en session acoustique R&B et mélodies africaines contemporaines — sonorités chaudes et élégance velours émeraude.',
+    category: 'Musique & Performance',
+    season: 'Collection 2026',
+    city: 'Kinshasa',
+    soundTitle: 'Dadju · Afro-Love Studio',
+    musicUrl: '/assets/audio/dadju_afro_love.mp3',
+    mediaType: 'image',
+    mediaUrl: starDadjuAfroloveImg,
+    accentColor: '#10b981',
+    tags: ['dadju', 'afrolove', 'rnb', 'kinshasa'],
+    piecesSummary:
+      'Ambiance Studio | Micro lampe vintage & guitare acoustique | Session Live ; Direction Vocale | Production Afro-R&B internationale | Booking',
+    contactWhatsapp: '+243 81 900 45 22',
+    visibility: 'public',
+    likesCount: 136900,
+    commentsCount: 2,
+    savesCount: 38700,
+    createdAtMs: 1765240200000,
+    isCurated: true,
+  },
   {
     id: 'curated_afrique_stylisme_imane_video',
     authorId: 'creator_imane_heritage',

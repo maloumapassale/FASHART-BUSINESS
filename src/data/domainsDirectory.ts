@@ -1,4 +1,28 @@
 import { FashionCategory } from '../types/fashion';
+import starGimsClassicImg from '../assets/images/star_gims_classic_1796888605265.jpg';
+import starCelineVocalImg from '../assets/images/star_celine_vocal_1796888604259.jpg';
+import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796888604718.jpg';
+import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796888603911.jpg';
+import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796888603192.jpg';
+import worldParisCoutureImg from '../assets/images/world_paris_couture_1796823224931.jpg';
+import worldNewYorkFinanceImg from '../assets/images/world_newyork_finance_1796823225666.jpg';
+import worldTokyoNeonArtImg from '../assets/images/world_tokyo_neon_art_1796823226291.jpg';
+import worldDubaiArchitectureImg from '../assets/images/world_dubai_architecture_1796823226467.jpg';
+import worldGizaPyramidsImg from '../assets/images/world_giza_pyramids_1796823227291.jpg';
+import worldLouvreArtImg from '../assets/images/world_louvre_art_1796823227932.jpg';
+import afriqueDanseImg from '../assets/images/afrique_danse_art_contemporain_1796803729637.jpg';
+import afriquePeintureImg from '../assets/images/afrique_peinture_atelier_kinshasa_1796803731158.jpg';
+import afriquePhotoImg from '../assets/images/afrique_photographie_noire_portrait_1796803731715.jpg';
+import afriqueSculptureImg from '../assets/images/afrique_sculpture_metal_terre_1796803731957.jpg';
+import afriqueStylismeImg from '../assets/images/afrique_stylisme_imane_raphia_1796803731128.jpg';
+import afriqueTissageImg from '../assets/images/afrique_tissage_kente_atelier_1796803731580.jpg';
+import afriqueTechImg from '../assets/images/afrique_business_tech_lagos_1796805214367.jpg';
+import afriqueCommerceImg from '../assets/images/afrique_business_commerce_showroom_1796805214618.jpg';
+import afriqueArchImg from '../assets/images/afrique_business_architecture_immobilier_1796805215448.jpg';
+import artCeramiqueImg from '../assets/images/art_ceramique_design_1796740442494.jpg';
+import artModelismeImg from '../assets/images/art_modelisme_atelier_1796740442425.jpg';
+import lookCoutureImg from '../assets/images/look_couture_evening_1796738767166.jpg';
+import lookStreetwearImg from '../assets/images/look_tokyo_streetwear_1796738765824.jpg';
 
 export interface DomainFamily {
   id: string;
@@ -9,10 +33,13 @@ export interface DomainFamily {
   specialties: string[];
 }
 
-/**
- * Complete directory of ALL 14 Art Families (248 specialties) from the official repertoire
- * plus ALL 14 Global Business Families covering worldwide commerce, finance, tech & industry.
- */
+export interface SpecialtyShowcaseMeta {
+  imageUrl: string;
+  videoUrl?: string;
+  starExample: string;
+  starCity: string;
+}
+
 export const ART_DOMAIN_FAMILIES: DomainFamily[] = [
   {
     id: 'art_scene',
@@ -711,3 +738,311 @@ export const TOTAL_BUSINESS_SPECIALTIES = BUSINESS_DOMAIN_FAMILIES.reduce(
   (sum, fam) => sum + fam.specialties.length,
   0,
 );
+
+const SPECIALTY_STAR_OVERRIDES: Record<string, SpecialtyShowcaseMeta> = {
+  'Musique classique': {
+    imageUrl: starGimsClassicImg,
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    starExample: 'Maître Gims (Gims) · Symphonie & Opéra',
+    starCity: 'Paris / Kinshasa',
+  },
+  Chant: {
+    imageUrl: starCelineVocalImg,
+    starExample: 'Céline Dion · Voix Mondiale',
+    starCity: 'Montréal / Las Vegas',
+  },
+  'Chant lyrique': {
+    imageUrl: starCelineVocalImg,
+    starExample: 'Céline Dion & Maria Callas',
+    starCity: 'Paris / Montréal',
+  },
+  'R&B': {
+    imageUrl: starDadjuAfroloveImg,
+    starExample: 'Dadju · Prince de l’Afro-Love',
+    starCity: 'Paris / Kinshasa',
+  },
+  Afrobeat: {
+    imageUrl: starDadjuAfroloveImg,
+    starExample: 'Dadju, Burna Boy & Wizkid',
+    starCity: 'Lagos / Kinshasa',
+  },
+  'Direction d’orchestre': {
+    imageUrl: starGimsClassicImg,
+    starExample: 'Maître Gims · Orchestre Symphonique',
+    starCity: 'Paris',
+  },
+  Stylisme: {
+    imageUrl: afriqueStylismeImg,
+    videoUrl: '/assets/videos/video_stylisme_paris.mp4',
+    starExample: 'Imane Ayissi · Couture Raphia',
+    starCity: 'Yaoundé / Paris',
+  },
+  'Haute couture': {
+    imageUrl: worldParisCoutureImg,
+    videoUrl: '/assets/videos/video_haute_couture.mp4',
+    starExample: 'Imane Ayissi & Coco Chanel',
+    starCity: 'Paris',
+  },
+  'Danse contemporaine': {
+    imageUrl: afriqueDanseImg,
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    starExample: 'Germaine Acogny · École des Sables',
+    starCity: 'Dakar',
+  },
+  'Danse afro': {
+    imageUrl: afriqueDanseImg,
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    starExample: 'Germaine Acogny & Koffi Olomidé Scène',
+    starCity: 'Dakar / Abidjan',
+  },
+  Peinture: {
+    imageUrl: artGalerieEtoilesImg,
+    videoUrl: '/assets/videos/video_peinture_atelier.mp4',
+    starExample: 'Chéri Samba & Léonard de Vinci',
+    starCity: 'Kinshasa / Paris Louvre',
+  },
+  Sculpture: {
+    imageUrl: afriqueSculptureImg,
+    videoUrl: '/assets/videos/video_sculpture_argile.mp4',
+    starExample: 'Ousmane Sow & Auguste Rodin',
+    starCity: 'Dakar / Gizeh',
+  },
+  'Photographie de portrait': {
+    imageUrl: afriquePhotoImg,
+    videoUrl: '/assets/videos/video_photographie_argentique.mp4',
+    starExample: 'Malick Sidibé & Annie Leibovitz',
+    starCity: 'Bamako / New York',
+  },
+  Céramique: {
+    imageUrl: artCeramiqueImg,
+    videoUrl: '/assets/videos/video_ceramique_atelier.mp4',
+    starExample: 'Magdalene Odundo',
+    starCity: 'Nairobi / Londres',
+  },
+  'Art numérique': {
+    imageUrl: worldTokyoNeonArtImg,
+    starExample: 'Refik Anadol & TeamLab',
+    starCity: 'Tokyo',
+  },
+  Architecture: {
+    imageUrl: worldDubaiArchitectureImg,
+    videoUrl: '/assets/videos/video_afrique_business_architecture.mp4',
+    starExample: 'Zaha Hadid & Francis Kéré',
+    starCity: 'Dubaï / Ouagadougou',
+  },
+  'Intelligence artificielle': {
+    imageUrl: afriqueTechImg,
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    starExample: 'Demis Hassabis & Iyinoluwa Aboyeji',
+    starCity: 'Londres / Lagos',
+  },
+  'Banque d’investissement': {
+    imageUrl: worldNewYorkFinanceImg,
+    starExample: 'Tony Elumelu & Warren Buffett',
+    starCity: 'New York / Lagos',
+  },
+  'E-commerce': {
+    imageUrl: afriqueCommerceImg,
+    videoUrl: '/assets/videos/video_afrique_business_commerce.mp4',
+    starExample: 'Bernard Arnault & Aliko Dangote',
+    starCity: 'Dakar / Paris',
+  },
+  'Création de vêtements': {
+    imageUrl: lookStreetwearImg,
+    videoUrl: '/assets/videos/video_streetwear_mouvement.mp4',
+    starExample: 'Virgil Abloh & Imane Ayissi',
+    starCity: 'Paris / Accra',
+  },
+};
+
+const FAMILY_MEDIA_DEFAULTS: Record<
+  string,
+  { images: string[]; videoUrl?: string; stars: string[]; city: string }
+> = {
+  art_scene: {
+    images: [afriqueDanseImg, starCelineVocalImg, lookCoutureImg],
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    stars: ['Germaine Acogny', 'Alvin Ailey', 'Misty Copeland', 'Les Ballets Africains'],
+    city: 'Dakar / Paris',
+  },
+  art_speech: {
+    images: [starGimsClassicImg, worldLouvreArtImg, artGalerieEtoilesImg],
+    stars: ['Grand Corps Malade', 'Maya Angelou', 'Chimamanda Ngozi Adichie', 'Youssoupha'],
+    city: 'Paris / Lagos',
+  },
+  art_music: {
+    images: [starGimsClassicImg, starCelineVocalImg, starDadjuAfroloveImg],
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    stars: ['Maître Gims', 'Céline Dion', 'Dadju', 'Angelique Kidjo', 'Fally Ipupa'],
+    city: 'Paris / Kinshasa / Montréal',
+  },
+  art_visual: {
+    images: [artGalerieEtoilesImg, afriquePeintureImg, worldLouvreArtImg, afriqueSculptureImg],
+    videoUrl: '/assets/videos/video_peinture_atelier.mp4',
+    stars: ['Chéri Samba', 'Jean-Michel Basquiat', 'El Anatsui', 'Frida Kahlo'],
+    city: 'Kinshasa / Paris',
+  },
+  art_fashion: {
+    images: [afriqueStylismeImg, worldParisCoutureImg, lookCoutureImg, artModelismeImg],
+    videoUrl: '/assets/videos/video_haute_couture.mp4',
+    stars: ['Imane Ayissi', 'Pathé’O', 'Olivier Rousteing', 'Alphadi'],
+    city: 'Yaoundé / Paris / Abidjan',
+  },
+  art_photo: {
+    images: [afriquePhotoImg, worldGizaPyramidsImg, artGalerieEtoilesImg],
+    videoUrl: '/assets/videos/video_photographie_argentique.mp4',
+    stars: ['Malick Sidibé', 'Seydou Keïta', 'Steve McCurry', 'Ousmane Sembène'],
+    city: 'Bamako / Abidjan / Cannes',
+  },
+  art_cinema: {
+    images: [worldLouvreArtImg, starCelineVocalImg, afriquePhotoImg],
+    videoUrl: '/assets/videos/video_photographie_argentique.mp4',
+    stars: ['Omar Sy', 'Lupita Nyong’o', 'Spike Lee', 'Matías Diop'],
+    city: 'Hollywood / Paris / Dakar',
+  },
+  art_literature: {
+    images: [worldLouvreArtImg, artGalerieEtoilesImg, afriquePeintureImg],
+    videoUrl: '/assets/videos/video_illustration_atelier.mp4',
+    stars: ['Wole Soyinka', 'Victor Hugo', 'Léopold Sédar Senghor', 'Eiichiro Oda'],
+    city: 'Dakar / Paris / Tokyo',
+  },
+  art_digital: {
+    images: [worldTokyoNeonArtImg, afriqueTechImg, lookStreetwearImg],
+    videoUrl: '/assets/videos/video_design_objet.mp4',
+    stars: ['TeamLab', 'Beeple', 'Hayao Miyazaki', 'Refik Anadol'],
+    city: 'Tokyo / Lagos',
+  },
+  art_craft: {
+    images: [afriqueTissageImg, artCeramiqueImg, afriqueSculptureImg],
+    videoUrl: '/assets/videos/video_afrique_tissage_kente.mp4',
+    stars: ['Kwame Mensah', 'Magdalene Odundo', 'Aïssa Dione', 'René Lalique'],
+    city: 'Accra / Dakar / Limoges',
+  },
+  art_architecture: {
+    images: [worldDubaiArchitectureImg, afriqueArchImg, worldGizaPyramidsImg],
+    videoUrl: '/assets/videos/video_afrique_business_architecture.mp4',
+    stars: ['Zaha Hadid', 'Diébédo Francis Kéré', 'Jean Nouvel', 'David Adjaye'],
+    city: 'Dubaï / Abidjan / Londres',
+  },
+  art_gastronomy: {
+    images: [worldParisCoutureImg, artCeramiqueImg, afriqueCommerceImg],
+    videoUrl: '/assets/videos/video_ceramique_atelier.mp4',
+    stars: ['Mory Sacko', 'Pierre Hermé', 'Alain Ducasse', 'Chef Dieuveil Malonga'],
+    city: 'Paris / Kigali / Abidjan',
+  },
+  art_nature: {
+    images: [worldGizaPyramidsImg, afriqueSculptureImg, afriqueArchImg],
+    videoUrl: '/assets/videos/video_sculpture_argile.mp4',
+    stars: ['Wangari Maathai', 'Andy Goldsworthy', 'Azuma Makoto', 'Gilles Clément'],
+    city: 'Nairobi / Tokyo / Le Caire',
+  },
+  art_live_events: {
+    images: [starGimsClassicImg, starCelineVocalImg, afriqueDanseImg],
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    stars: ['Cirque du Soleil', 'Beyoncé Renaissance Stage', 'FESPACO', 'Dakar Biennale'],
+    city: 'Montréal / Dakar / Paris',
+  },
+  biz_commerce: {
+    images: [worldBusinessTycoonImg, afriqueCommerceImg, worldNewYorkFinanceImg],
+    videoUrl: '/assets/videos/video_afrique_business_commerce.mp4',
+    stars: ['Aliko Dangote', 'Bernard Arnault', 'Mo Ibrahim', 'Jack Ma'],
+    city: 'Dakar / Paris / New York',
+  },
+  biz_finance: {
+    images: [worldNewYorkFinanceImg, worldBusinessTycoonImg, afriqueTechImg],
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    stars: ['Tony Elumelu', 'Warren Buffett', 'Ngozi Okonjo-Iweala', 'Tidjane Thiam'],
+    city: 'New York / Lagos / Zurich',
+  },
+  biz_tech: {
+    images: [afriqueTechImg, worldTokyoNeonArtImg, worldBusinessTycoonImg],
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    stars: ['Satya Nadella', 'Demis Hassabis', 'Rebecca Enonchong', 'Jensen Huang'],
+    city: 'Silicon Valley / Lagos / Tokyo',
+  },
+  biz_realestate: {
+    images: [worldDubaiArchitectureImg, afriqueArchImg, worldBusinessTycoonImg],
+    videoUrl: '/assets/videos/video_afrique_business_architecture.mp4',
+    stars: ['Mohamed Alabbar', 'Mariam Konaté', 'Norman Foster', 'Hussain Sajwani'],
+    city: 'Dubaï / Abidjan / Londres',
+  },
+  biz_industry: {
+    images: [worldBusinessTycoonImg, worldDubaiArchitectureImg, worldNewYorkFinanceImg],
+    videoUrl: '/assets/videos/video_afrique_business_architecture.mp4',
+    stars: ['Elon Musk', 'Aliko Dangote', 'Strive Masiyiwa', 'Patrice Motsepe'],
+    city: 'Lagos / Johannesburg / Austin',
+  },
+  biz_agro: {
+    images: [afriqueCommerceImg, worldBusinessTycoonImg, afriqueTissageImg],
+    videoUrl: '/assets/videos/video_afrique_business_commerce.mp4',
+    stars: ['Akinwumi Adesina', 'Nnaemeka Ikegwuonu', 'Indra Nooyi'],
+    city: 'Abidjan / Nairobi / Genève',
+  },
+  biz_logistics: {
+    images: [worldBusinessTycoonImg, worldNewYorkFinanceImg, afriqueCommerceImg],
+    videoUrl: '/assets/videos/video_afrique_business_commerce.mp4',
+    stars: ['Rodolphe Saadé (CMA CGM)', 'Adebayo Ogunlesi', 'Søren Skou'],
+    city: 'Marseille / Tanger / Singapour',
+  },
+  biz_marketing: {
+    images: [worldTokyoNeonArtImg, worldParisCoutureImg, worldBusinessTycoonImg],
+    videoUrl: '/assets/videos/video_stylisme_paris.mp4',
+    stars: ['Bozoma Saint John', 'Arthur Sadoun', 'Khaby Lame', 'Gary Vaynerchuk'],
+    city: 'New York / Paris / Milan',
+  },
+  biz_health: {
+    images: [worldBusinessTycoonImg, afriqueTechImg, starCelineVocalImg],
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    stars: ['Dr Denis Mukwege', 'Dr Jean-Jacques Muyembe', 'Katalin Karikó'],
+    city: 'Kinshasa / Boston / Bâle',
+  },
+  biz_tourism: {
+    images: [worldGizaPyramidsImg, worldDubaiArchitectureImg, worldParisCoutureImg],
+    videoUrl: '/assets/videos/video_afrique_business_architecture.mp4',
+    stars: ['Richard Branson', 'Kerzner Atlantis', 'Sébastien Bazin'],
+    city: 'Dubaï / Le Caire / Paris',
+  },
+  biz_education: {
+    images: [worldLouvreArtImg, worldBusinessTycoonImg, artGalerieEtoilesImg],
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    stars: ['Fred Swaniker', 'Sal Khan', 'Patrick Awuah (Ashesi)'],
+    city: 'Accra / Kigali / Boston',
+  },
+  biz_consulting: {
+    images: [worldBusinessTycoonImg, worldNewYorkFinanceImg, afriqueArchImg],
+    videoUrl: '/assets/videos/video_afrique_business_tech.mp4',
+    stars: ['Vera Songwe', 'Tidjane Thiam', 'Christine Lagarde', 'Bob Sternfels'],
+    city: 'Paris / Londres / New York',
+  },
+  biz_media_sport: {
+    images: [starGimsClassicImg, starDadjuAfroloveImg, worldTokyoNeonArtImg],
+    videoUrl: '/assets/videos/video_afrique_danse_art.mp4',
+    stars: ['Kylian Mbappé', 'Didier Drogba', 'Mo Abudu', 'Masai Ujiri'],
+    city: 'Paris / Lagos / Toronto',
+  },
+  biz_entrepreneurship: {
+    images: [worldBusinessTycoonImg, afriqueCommerceImg, afriqueStylismeImg],
+    videoUrl: '/assets/videos/video_afrique_business_commerce.mp4',
+    stars: ['Mo Ibrahim', 'Sara Blakely', 'Folorunsho Alakija', 'Xavier Niel'],
+    city: 'Dakar / Paris / Lagos',
+  },
+};
+
+export function getSpecialtyShowcaseMeta(
+  specialty: string,
+  family: DomainFamily,
+  indexInFamily = 0,
+): SpecialtyShowcaseMeta {
+  const override = SPECIALTY_STAR_OVERRIDES[specialty];
+  if (override) return override;
+
+  const defaults = FAMILY_MEDIA_DEFAULTS[family.id] || FAMILY_MEDIA_DEFAULTS.biz_commerce;
+  const imageUrl = defaults.images[indexInFamily % defaults.images.length];
+  const starExample = defaults.stars[indexInFamily % defaults.stars.length];
+  return {
+    imageUrl,
+    videoUrl: defaults.videoUrl,
+    starExample,
+    starCity: defaults.city,
+  };
+}

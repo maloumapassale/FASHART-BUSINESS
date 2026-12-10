@@ -155,6 +155,22 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidPublicComment(data) {
+      return data.keys().hasAll([
+          'postId', 'postVisibility', 'authorId', 'authorName', 'authorHandle', 'text', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'postId', 'postVisibility', 'authorId', 'authorName', 'authorHandle', 'text', 'createdAt'
+        ])
+        && data.postId is string && isValidId(data.postId)
+        && data.postVisibility is string && data.postVisibility == 'public'
+        && data.authorId is string && data.authorId == request.auth.uid && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && data.authorHandle is string && data.authorHandle.size() >= 2 && data.authorHandle.size() <= 40
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
     function isValidInteractionRef(data, userId, targetId) {
       return data.keys().hasAll(['userId', 'targetId', 'createdAt'])
         && data.keys().hasOnly(['userId', 'targetId', 'createdAt'])
@@ -321,6 +337,18 @@ service cloud.firestore {
         allow delete: if isVerified() && isValidId(postId) && isValidId(commentId)
           && existing().authorId == request.auth.uid;
       }
+    }
+
+    // Global Shared Public Comments (across curated showcases and user posts)
+    match /publicComments/{commentId} {
+      allow get: if isValidId(commentId) && (resource == null || existing().postVisibility == 'public');
+      allow list: if resource.data.postVisibility == 'public';
+      allow create: if isVerified() && isValidId(commentId)
+        && isValidPublicComment(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(commentId)
+        && existing().authorId == request.auth.uid;
     }
   }
 }
