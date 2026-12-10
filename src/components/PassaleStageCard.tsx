@@ -247,7 +247,7 @@ export function PassaleStageCard({
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
-          <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-[11px] font-medium text-white/90">
+          <span className="px-2.5 py-1 rounded-full bg-black/45 border border-white/15 backdrop-blur-md text-[11px] font-medium text-white/95 shadow-sm">
             {getCategoryLabel(post.category, lang)} · {index + 1}/{total}
           </span>
         </div>
@@ -351,7 +351,7 @@ export function PassaleStageCard({
 
         {/* Right-Side Vertical Action Column Positioned Compactly Above Slim Bottom Bar */}
         <div
-          className="absolute right-3 sm:right-5 bottom-[52px] z-20 flex flex-col items-center gap-2.5 pointer-events-auto"
+          className="absolute right-3 sm:right-5 bottom-[52px] z-20 flex flex-col items-center gap-2 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Like */}
@@ -362,13 +362,15 @@ export function PassaleStageCard({
             aria-label="J'aime"
           >
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 ${
-                isLiked ? 'bg-rose-500/25 text-rose-400' : 'bg-black/35 hover:bg-black/55'
+              className={`w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 ${
+                isLiked
+                  ? 'bg-rose-500/30 border-rose-400/60 text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.4)]'
+                  : 'bg-black/40 border-white/15 hover:bg-black/60'
               }`}
             >
-              <Heart className={`w-5 h-5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
+              <Heart className={`w-4.5 h-4.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
             </div>
-            <span className="text-[11px] font-medium drop-shadow">
+            <span className="text-[10px] font-semibold drop-shadow tabular-nums">
               {formatCompactCount(post.likesCount)}
             </span>
           </button>
@@ -380,36 +382,35 @@ export function PassaleStageCard({
             className="flex flex-col items-center gap-0.5 text-white"
             aria-label={t.comments}
           >
-            <div className="w-10 h-10 rounded-full bg-black/35 hover:bg-black/55 flex items-center justify-center transition-transform active:scale-90">
-              <MessageCircle className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-full bg-black/40 border border-white/15 backdrop-blur-md hover:bg-black/60 flex items-center justify-center transition-all active:scale-90">
+              <MessageCircle className="w-4.5 h-4.5" />
             </div>
-            <span className="text-[11px] font-medium drop-shadow">
+            <span className="text-[10px] font-semibold drop-shadow tabular-nums">
               {formatCompactCount(post.commentsCount)}
             </span>
           </button>
 
-          {/* Luxury Styled Direct WhatsApp Send Orb */}
+          {/* Compact Refined WhatsApp Direct Contact */}
           <a
             href={whatsappShareUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-center gap-1 text-white group"
+            className="flex flex-col items-center gap-0.5 text-white group"
             title={
               lang === 'en' ? 'Send this post on WhatsApp' : 'Envoyer ce poste sur WhatsApp'
             }
           >
-            <div className="relative w-10 h-10 rounded-full bg-gradient-to-tr from-[#075E54] via-[#25D366] to-[#6ee7b7] flex items-center justify-center ring-1 ring-amber-200/80 shadow-[0_0_20px_rgba(37,211,102,0.75)] group-hover:scale-105 group-hover:shadow-[0_0_28px_rgba(37,211,102,0.95)] transition-all active:scale-90">
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 border border-[#075E54] shadow-[0_0_8px_#fbbf24]" />
+            <div className="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-emerald-400/55 text-emerald-300 flex items-center justify-center group-hover:bg-emerald-500/25 group-hover:border-emerald-300 transition-all active:scale-90 shadow-[0_0_10px_rgba(16,185,129,0.28)]">
               <svg
                 viewBox="0 0 24 24"
-                className="w-5 h-5 fill-white drop-shadow"
+                className="w-4 h-4 fill-current"
                 aria-hidden="true"
               >
                 <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1.01-.33-1.74-.64-3.06-1.32-5.06-4.41-5.21-4.61-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.12.08.73-.16 1.41z" />
               </svg>
             </div>
-            <span className="px-1.5 py-[1px] rounded-md bg-emerald-950/85 border border-emerald-400/50 text-[9px] font-bold tracking-wide text-emerald-300 shadow">
-              WhatsApp
+            <span className="text-[9px] font-semibold tracking-wide text-emerald-300/90 drop-shadow">
+              WA
             </span>
           </a>
 
@@ -420,10 +421,10 @@ export function PassaleStageCard({
             className="flex flex-col items-center gap-0.5 text-white"
             aria-label={t.share}
           >
-            <div className="w-10 h-10 rounded-full bg-black/35 hover:bg-black/55 flex items-center justify-center transition-transform active:scale-90">
-              <Share2 className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-full bg-black/40 border border-white/15 backdrop-blur-md hover:bg-black/60 flex items-center justify-center transition-all active:scale-90">
+              <Share2 className="w-4.5 h-4.5" />
             </div>
-            <span className="text-[11px] font-medium drop-shadow">{t.share}</span>
+            <span className="text-[10px] font-medium drop-shadow">{t.share}</span>
           </button>
 
           {/* Bookmark */}
@@ -434,13 +435,15 @@ export function PassaleStageCard({
             aria-label={t.save}
           >
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 ${
-                isBookmarked ? 'bg-amber-400/25 text-amber-300' : 'bg-black/35 hover:bg-black/55'
+              className={`w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 ${
+                isBookmarked
+                  ? 'bg-amber-400/25 border-amber-300/60 text-amber-300'
+                  : 'bg-black/40 border-white/15 hover:bg-black/60'
               }`}
             >
-              <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-amber-300' : ''}`} />
+              <Bookmark className={`w-4.5 h-4.5 ${isBookmarked ? 'fill-amber-300' : ''}`} />
             </div>
-            <span className="text-[11px] font-medium drop-shadow">
+            <span className="text-[10px] font-semibold drop-shadow tabular-nums">
               {formatCompactCount(post.savesCount)}
             </span>
           </button>
@@ -452,9 +455,9 @@ export function PassaleStageCard({
             className="flex flex-col items-center gap-1 text-white"
             title={lang === 'en' ? 'Change or add music' : 'Changer ou ajouter une musique'}
           >
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-rose-500 border border-white/60 flex items-center justify-center shadow-md overflow-hidden">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 via-rose-500 to-amber-400 border border-amber-200/70 flex items-center justify-center shadow-md overflow-hidden">
               <Disc3
-                className={`w-5 h-5 text-white ${isActive ? 'animate-spin-disc' : ''} ${
+                className={`w-4.5 h-4.5 text-white ${isActive ? 'animate-spin-disc' : ''} ${
                   isPaused ? 'animate-spin-disc-paused' : ''
                 }`}
               />

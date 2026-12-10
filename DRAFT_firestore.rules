@@ -49,6 +49,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'handle', 'displayName', 'bio', 'styleSignature',
+          'profileStatus', 'preferredMusicUrl', 'preferredMusicTitle',
           'isPublic', 'followersCount', 'followingCount', 'createdAt', 'updatedAt'
         ])
         && data.uid is string && data.uid == userId && isValidId(data.uid)
@@ -56,6 +57,9 @@ service cloud.firestore {
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
         && data.bio is string && data.bio.size() <= 240
         && data.styleSignature is string && data.styleSignature.size() <= 60
+        && (!('profileStatus' in data) || (data.profileStatus is string && data.profileStatus.size() <= 40))
+        && (!('preferredMusicUrl' in data) || (data.preferredMusicUrl is string && data.preferredMusicUrl.size() <= 1500))
+        && (!('preferredMusicTitle' in data) || (data.preferredMusicTitle is string && data.preferredMusicTitle.size() <= 80))
         && data.isPublic is bool && data.isPublic == true
         && data.followersCount is number && data.followersCount >= 0
         && data.followingCount is number && data.followingCount >= 0
@@ -253,7 +257,10 @@ service cloud.firestore {
         && (
           // Action: Creator edits own profile details
           (isOwner(userId)
-            && incoming().diff(existing()).affectedKeys().hasOnly(['handle', 'displayName', 'bio', 'styleSignature', 'updatedAt']))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'handle', 'displayName', 'bio', 'styleSignature',
+              'profileStatus', 'preferredMusicUrl', 'preferredMusicTitle', 'updatedAt'
+            ]))
           ||
           // Action: Creator updates own following count atomically
           (isOwner(userId)

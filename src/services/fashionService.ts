@@ -78,6 +78,7 @@ export async function ensureUserProfile(user: User): Promise<PublicCreatorProfil
         displayName,
         bio: 'Créateur sur FASHART BUSINESS · Arts, mode et entrepreneuriat professionnel.',
         styleSignature: 'Art & Business',
+        profileStatus: 'Créateur Indépendant',
         isPublic: true,
         followersCount: 0,
         followingCount: 0,
@@ -91,6 +92,9 @@ export async function ensureUserProfile(user: User): Promise<PublicCreatorProfil
         displayName,
         bio: 'Créateur sur FASHART BUSINESS · Arts, mode et entrepreneuriat professionnel.',
         styleSignature: 'Art & Business',
+        profileStatus: 'Créateur Indépendant',
+        preferredMusicUrl: '',
+        preferredMusicTitle: '',
         isPublic: true,
         followersCount: 0,
         followingCount: 0,
@@ -105,6 +109,9 @@ export async function ensureUserProfile(user: User): Promise<PublicCreatorProfil
       displayName: String(d.displayName || displayName),
       bio: String(d.bio || ''),
       styleSignature: String(d.styleSignature || 'Art & Mode'),
+      profileStatus: d.profileStatus ? String(d.profileStatus) : 'Créateur Indépendant',
+      preferredMusicUrl: d.preferredMusicUrl ? String(d.preferredMusicUrl) : '',
+      preferredMusicTitle: d.preferredMusicTitle ? String(d.preferredMusicTitle) : '',
       isPublic: true,
       followersCount: Number(d.followersCount || 0),
       followingCount: Number(d.followingCount || 0),
@@ -122,6 +129,9 @@ export async function updateCreatorProfile(
     handle: string;
     bio: string;
     styleSignature: string;
+    profileStatus?: string;
+    preferredMusicUrl?: string;
+    preferredMusicTitle?: string;
   },
 ): Promise<void> {
   const path = `publicProfiles/${uid}`;
@@ -129,15 +139,26 @@ export async function updateCreatorProfile(
     updates.handle.trim().startsWith('@') ? updates.handle.trim() : `@${updates.handle.trim()}`
   ).slice(0, FIELD_LIMITS.handleMax);
 
+  const payload: Record<string, unknown> = {
+    displayName: updates.displayName.trim().slice(0, FIELD_LIMITS.displayNameMax) || 'Créateur Mode',
+    handle: cleanHandle.length >= 2 ? cleanHandle : '@createur',
+    bio: updates.bio.trim().slice(0, FIELD_LIMITS.bioMax),
+    styleSignature: updates.styleSignature.trim().slice(0, FIELD_LIMITS.styleSignatureMax) || 'Mode',
+    updatedAt: serverTimestamp(),
+  };
+  if (typeof updates.profileStatus === 'string') {
+    payload.profileStatus = updates.profileStatus.trim().slice(0, FIELD_LIMITS.profileStatusMax);
+  }
+  if (typeof updates.preferredMusicUrl === 'string') {
+    payload.preferredMusicUrl = updates.preferredMusicUrl.trim().slice(0, FIELD_LIMITS.musicUrlMax);
+  }
+  if (typeof updates.preferredMusicTitle === 'string') {
+    payload.preferredMusicTitle = updates.preferredMusicTitle.trim().slice(0, FIELD_LIMITS.soundTitleMax);
+  }
+
   try {
     const batch = writeBatch(db);
-    batch.update(doc(db, 'publicProfiles', uid), {
-      displayName: updates.displayName.trim().slice(0, FIELD_LIMITS.displayNameMax) || 'Créateur Mode',
-      handle: cleanHandle.length >= 2 ? cleanHandle : '@createur',
-      bio: updates.bio.trim().slice(0, FIELD_LIMITS.bioMax),
-      styleSignature: updates.styleSignature.trim().slice(0, FIELD_LIMITS.styleSignatureMax) || 'Mode',
-      updatedAt: serverTimestamp(),
-    });
+    batch.update(doc(db, 'publicProfiles', uid), payload);
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);

@@ -35,9 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
               <img
                 src="/assets/fashart_business_logo.jpg"
                 alt="Logo FASHART BUSINESS"
-                className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shrink-0"
+                className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shrink-0 border border-amber-300/60"
               />
-              <p className="font-editorial text-2xl tracking-tight text-white">FASHART BUSINESS</p>
+              <p className="font-fashart text-3xl text-white">Fashart Business</p>
             </div>
             <p className="text-sm text-slate-200 leading-relaxed">
               L’application a rencontré une interruption temporaire lors de la synchronisation.

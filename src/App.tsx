@@ -59,7 +59,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PassaleStageCard } from './components/PassaleStageCard';
 import { ContextDrawerPanel } from './components/ContextDrawerPanel';
 import { ExploreGridView } from './components/ExploreGridView';
-import { ProfileView, WorkspaceMediaItem } from './components/ProfileView';
+import { LocalCreatorProfile, ProfileView, WorkspaceMediaItem } from './components/ProfileView';
 import { PublishLookModal } from './components/PublishLookModal';
 import { StylistChatPanel, StylistMessage } from './components/StylistChatPanel';
 import { WelcomeChoiceOverlay } from './components/WelcomeChoiceOverlay';
@@ -77,6 +77,7 @@ interface EntryChoiceState {
   category?: FashionCategory;
   specialty?: string;
   studioName?: string;
+  profileStatus?: string;
 }
 
 function loadEntryChoice(): EntryChoiceState | null {
@@ -117,6 +118,7 @@ interface LocalCuratedState {
   localPosts: FashionPost[];
   musicOverrides: Record<string, { musicUrl: string; soundTitle: string }>;
   workspaceMedia: WorkspaceMediaItem[];
+  localProfile?: LocalCreatorProfile;
 }
 
 function loadLocalState(): LocalCuratedState {
@@ -142,6 +144,7 @@ function loadLocalState(): LocalCuratedState {
       localPosts: Array.isArray(parsed.localPosts) ? parsed.localPosts : [],
       musicOverrides: parsed.musicOverrides || {},
       workspaceMedia: Array.isArray(parsed.workspaceMedia) ? parsed.workspaceMedia : [],
+      localProfile: parsed.localProfile,
     };
   } catch {
     return {
@@ -1004,15 +1007,17 @@ function FashartBusinessApp() {
               setMediaFilter('all');
               setPassaleSearch('');
             }}
-            className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            className="flex items-center gap-2 shrink-0 whitespace-nowrap"
           >
             <img
               src="/assets/fashart_business_logo.jpg"
               alt="Logo FASHART BUSINESS"
-              className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain shrink-0 border border-amber-300/60"
+              className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain shrink-0 border border-rose-400/50 shadow-sm"
             />
-            <span className="font-editorial text-sm sm:text-base tracking-tight whitespace-nowrap">
-              FASHART <span className="text-amber-400">BUSINESS</span>
+            <span className="font-fashart text-xl sm:text-2xl leading-none whitespace-nowrap">
+              <span className="text-sky-400 dark:text-sky-300">F</span>ashart{' '}
+              <span className="text-rose-500 dark:text-rose-400">B</span>
+              <span className="text-amber-500 dark:text-amber-300">usiness</span>
             </span>
           </button>
         </div>
@@ -1101,16 +1106,23 @@ function FashartBusinessApp() {
       {/* Main Content Stage */}
       <main
         className={`relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden ${
-          justEntered ? 'animate-power-settle' : ''
+          justEntered ? 'animate-whitesand-emerge' : ''
         }`}
       >
         {justEntered && (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-50 overflow-hidden flex"
+            className="animate-whitesand-veil-fade pointer-events-none fixed inset-0 z-50 overflow-hidden bg-gradient-to-br from-white/95 via-amber-100/85 to-rose-100/75"
           >
-            <div className="animate-gate-open-left w-1/2 h-full bg-gradient-to-r from-black via-[#060609] to-[#0b0a0e] border-r border-amber-400/65 shadow-[12px_0_45px_rgba(0,0,0,0.95)]" />
-            <div className="animate-gate-open-right w-1/2 h-full bg-gradient-to-l from-black via-[#060609] to-[#0b0a0e] border-l border-amber-400/65 shadow-[-12px_0_45px_rgba(0,0,0,0.95)]" />
+            <div className="animate-spark-star-main absolute top-[54%] left-1/2 w-[90vmax] h-[90vmax] bg-gradient-to-br from-white via-amber-200 to-rose-200" />
+            <div className="animate-spark-star-sub absolute top-[54%] left-1/2 w-[78vmax] h-[78vmax] bg-gradient-to-tr from-sky-100 via-white to-amber-100" />
+            {[15, 60, 105, 150, 195, 240, 285, 330].map((deg) => (
+              <div
+                key={deg}
+                style={{ ['--ang' as string]: `${deg}deg` }}
+                className="animate-spark-streak absolute top-[54%] left-1/2 w-28 sm:w-44 h-1.5 bg-gradient-to-r from-amber-300 via-white to-rose-300"
+              />
+            ))}
           </div>
         )}
         {nav === 'passale' ? (
@@ -1420,6 +1432,31 @@ function FashartBusinessApp() {
               mode="profile"
               isSignedIn={Boolean(user)}
               userProfile={userProfile}
+              localCreatorProfile={{
+                displayName:
+                  localState.localProfile?.displayName ||
+                  entryChoice?.studioName ||
+                  (lang === 'en' ? 'My Creator Profile' : 'Mon Profil Créateur'),
+                handle: localState.localProfile?.handle || '@createur.fashart',
+                bio:
+                  localState.localProfile?.bio ||
+                  (lang === 'en'
+                    ? 'Art & Business creator on FASHART BUSINESS.'
+                    : 'Créateur sur FASHART BUSINESS · Arts & Business.'),
+                styleSignature:
+                  localState.localProfile?.styleSignature ||
+                  entryChoice?.specialty ||
+                  'Art & Business',
+                profileStatus:
+                  localState.localProfile?.profileStatus ||
+                  entryChoice?.profileStatus ||
+                  'Étudiant(e)',
+                preferredMusicUrl:
+                  localState.localProfile?.preferredMusicUrl || AUDIO_PRESETS[0].url,
+                preferredMusicTitle:
+                  localState.localProfile?.preferredMusicTitle ||
+                  (lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr),
+              }}
               allPosts={allPosts}
               likedIds={likedSet}
               bookmarkedIds={bookmarkedSet}
@@ -1429,10 +1466,19 @@ function FashartBusinessApp() {
               onSignIn={handleSignIn}
               onSignOut={handleSignOut}
               onUpdateProfile={async (updates) => {
-                if (!user) return;
-                await updateCreatorProfile(user.uid, updates);
-                setUserProfile((prev) => (prev ? { ...prev, ...updates } : prev));
-                showToast(lang === 'en' ? 'Profile updated' : 'Profil mis à jour');
+                setLocalState((prev) => ({
+                  ...prev,
+                  localProfile: updates,
+                }));
+                if (user) {
+                  await updateCreatorProfile(user.uid, updates);
+                  setUserProfile((prev) => (prev ? { ...prev, ...updates } : prev));
+                }
+                showToast(
+                  lang === 'en'
+                    ? 'Profile & creator music saved'
+                    : 'Profil et musique enregistrés',
+                );
               }}
               onOpenPostInFeed={handleOpenPostInPassale}
               onOpenPublishModal={() => {
@@ -1456,6 +1502,19 @@ function FashartBusinessApp() {
                   workspaceMedia: (prev.workspaceMedia || []).filter((m) => m.id !== id),
                 }));
               }}
+              onUpdateWorkspaceMediaMusic={(id, musicUrl, soundTitle) => {
+                setLocalState((prev) => ({
+                  ...prev,
+                  workspaceMedia: (prev.workspaceMedia || []).map((m) =>
+                    m.id === id ? { ...m, musicUrl, soundTitle } : m,
+                  ),
+                }));
+                showToast(
+                  lang === 'en'
+                    ? `Music attached: ${soundTitle}`
+                    : `Musique associée : ${soundTitle}`,
+                );
+              }}
               onPublishWorkspaceMedia={(item) => {
                 setPublishInitialMedia({
                   mediaUrl: item.mediaUrl,
@@ -1464,6 +1523,11 @@ function FashartBusinessApp() {
                   musicUrl: item.musicUrl,
                 });
                 setPublishOpen(true);
+              }}
+              onOpenMusicPicker={(targetPost) => {
+                setCustomMusicUrl('');
+                setCustomMusicTitle('');
+                setMusicPickerPost(targetPost);
               }}
             />
           </div>
@@ -1498,7 +1562,11 @@ function FashartBusinessApp() {
             {nav === 'passale' && (
               <span className="absolute top-0 w-7 h-[2px] rounded-full bg-gradient-to-r from-amber-300 via-white to-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.95)]" />
             )}
-            <Clapperboard className="w-3.5 h-3.5 shrink-0" />
+            <img
+              src="/assets/aistudio/image_67da315e.png"
+              alt="Passale"
+              className="w-4 h-4 rounded-[4px] bg-[#faf8f5] p-[1px] object-contain shrink-0 border border-amber-300/60"
+            />
             <span className="text-[9px] leading-none tracking-wide">{t.navPassale}</span>
           </button>
 
@@ -1746,10 +1814,13 @@ function FashartBusinessApp() {
         authorId={user?.uid || 'local_creator'}
         authorName={
           userProfile?.displayName ||
+          localState.localProfile?.displayName ||
           entryChoice?.studioName ||
           (lang === 'en' ? 'FASHART Creator' : 'Créateur FASHART')
         }
-        authorHandle={userProfile?.handle || '@createur.fashart'}
+        authorHandle={
+          userProfile?.handle || localState.localProfile?.handle || '@createur.fashart'
+        }
         defaultCategory={selectedCategory === 'Toutes' ? 'Mode & Stylisme' : selectedCategory}
         initialMedia={publishInitialMedia}
         lang={lang}
@@ -1952,29 +2023,62 @@ function FashartBusinessApp() {
           setSelectedCategory('Toutes');
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 820);
+          window.setTimeout(() => setJustEntered(false), 900);
           showToast(
             lang === 'en'
               ? 'Welcome to FASHART BUSINESS'
               : 'Bienvenue sur FASHART BUSINESS',
           );
         }}
-        onChooseWorkspace={async ({ category, specialty, studioName, connectGoogle }) => {
-          const next: EntryChoiceState = { mode: 'workspace', category, specialty, studioName };
+        onChooseWorkspace={async ({
+          category,
+          specialty,
+          studioName,
+          profileStatus,
+          connectGoogle,
+        }) => {
+          const next: EntryChoiceState = {
+            mode: 'workspace',
+            category,
+            specialty,
+            studioName,
+            profileStatus,
+          };
           setEntryChoice(next);
           localStorage.setItem(ENTRY_CHOICE_KEY, JSON.stringify(next));
           setSelectedUniverse(getCategoryUniverse(category));
           setSelectedCategory(category);
           setActiveIndex(0);
           const displayField = specialty || getCategoryLabel(category, lang);
+          setLocalState((prev) => ({
+            ...prev,
+            localProfile: {
+              displayName:
+                studioName ||
+                prev.localProfile?.displayName ||
+                (lang === 'en' ? 'My Creator Studio' : 'Mon Profil Créateur'),
+              handle: prev.localProfile?.handle || '@createur.fashart',
+              bio:
+                prev.localProfile?.bio ||
+                (lang === 'en'
+                  ? `Active in ${displayField} on FASHART BUSINESS.`
+                  : `Actif en ${displayField} sur FASHART BUSINESS.`),
+              styleSignature: displayField.slice(0, 60),
+              profileStatus: profileStatus || 'Étudiant(e)',
+              preferredMusicUrl: prev.localProfile?.preferredMusicUrl || AUDIO_PRESETS[0].url,
+              preferredMusicTitle:
+                prev.localProfile?.preferredMusicTitle ||
+                (lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr),
+            },
+          }));
           setStylistMessages([
             {
               id: `ws_${Date.now()}`,
               role: 'model',
               text:
                 lang === 'en'
-                  ? `Workspace ready${studioName ? ` for ${studioName}` : ''} (${displayField}). I am FASHART IA: ask me anything about your creative craft or business growth.`
-                  : `Poste de travail activé${studioName ? ` pour ${studioName}` : ''} (${displayField}). Je suis FASHART IA : prêt à vous accompagner dans votre domaine.`,
+                  ? `Workspace ready${studioName ? ` for ${studioName}` : ''} (${profileStatus} · ${displayField}). I am FASHART IA: ask me anything about your creative craft or business growth.`
+                  : `Poste de travail activé${studioName ? ` pour ${studioName}` : ''} (${profileStatus} · ${displayField}). Je suis FASHART IA : prêt à vous accompagner dans votre domaine.`,
             },
           ]);
           if (connectGoogle && !user) {
@@ -1986,6 +2090,7 @@ function FashartBusinessApp() {
                 handle: prof.handle,
                 bio: prof.bio,
                 styleSignature: displayField.slice(0, 60),
+                profileStatus,
               });
             } catch (err) {
               console.error(err);
@@ -1996,6 +2101,7 @@ function FashartBusinessApp() {
               handle: userProfile.handle,
               bio: userProfile.bio,
               styleSignature: displayField.slice(0, 60),
+              profileStatus,
             });
             setUserProfile((prev) =>
               prev
@@ -2003,13 +2109,14 @@ function FashartBusinessApp() {
                     ...prev,
                     displayName: studioName || prev.displayName,
                     styleSignature: displayField.slice(0, 60),
+                    profileStatus,
                   }
                 : prev,
             );
           }
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 820);
+          window.setTimeout(() => setJustEntered(false), 900);
           showToast(
             lang === 'en'
               ? `${displayField} workspace ready`

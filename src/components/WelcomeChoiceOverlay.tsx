@@ -9,10 +9,12 @@ import {
   Moon,
   Palette,
   Search,
-  Sparkles,
   Sun,
 } from 'lucide-react';
-import { FashionCategory } from '../types/fashion';
+import {
+  CREATOR_PROFILE_STATUSES,
+  FashionCategory,
+} from '../types/fashion';
 import {
   ART_DOMAIN_FAMILIES,
   BUSINESS_DOMAIN_FAMILIES,
@@ -20,7 +22,7 @@ import {
   TOTAL_BUSINESS_SPECIALTIES,
 } from '../data/domainsDirectory';
 import { AppLang, AppTheme, UI_COPY } from '../i18n/translations';
-import goldenCosmicGlobeImg from '../assets/images/golden_cosmic_globe_1796892716685.jpg';
+import worldArtBusinessGlobeImg from '../assets/images/world_art_business_globe_1796900383483.jpg';
 import cosmicMysteryLightImg from '../assets/images/cosmic_mystery_light_1796892716352.jpg';
 
 interface WelcomeChoiceOverlayProps {
@@ -36,6 +38,7 @@ interface WelcomeChoiceOverlayProps {
     category: FashionCategory;
     specialty: string;
     studioName: string;
+    profileStatus: string;
     connectGoogle: boolean;
   }) => Promise<void>;
 }
@@ -43,16 +46,21 @@ interface WelcomeChoiceOverlayProps {
 
 function WorldGlobeIllustration() {
   return (
-    <div className="relative flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 select-none pointer-events-none">
+    <div className="relative flex items-center justify-center w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 select-none pointer-events-none">
+      {/* Dynamic Art & Business Orbital Light Trails (Zero Box Frame) */}
       <div
         aria-hidden="true"
-        className="absolute inset-1 rounded-full bg-[radial-gradient(circle,_rgba(251,191,36,0.38)_0%,_rgba(245,158,11,0.12)_55%,_transparent_80%)] blur-lg"
+        className="animate-orbit-cw absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(251,191,36,0.75)_45deg,transparent_120deg,rgba(244,63,94,0.65)_210deg,transparent_290deg)] [mask-image:radial-gradient(circle,transparent_58%,black_62%,black_65%,transparent_72%)] mix-blend-screen"
+      />
+      <div
+        aria-hidden="true"
+        className="animate-orbit-ccw absolute inset-1.5 rounded-full bg-[conic-gradient(from_140deg,transparent_0deg,rgba(56,189,248,0.72)_55deg,transparent_150deg,rgba(251,191,36,0.6)_245deg,transparent_330deg)] [mask-image:radial-gradient(circle,transparent_56%,black_60%,black_63%,transparent_70%)] mix-blend-screen"
       />
       <img
-        src={goldenCosmicGlobeImg}
-        alt="Globe mondial FASHART BUSINESS"
+        src={worldArtBusinessGlobeImg}
+        alt="Globe mondial Art & Business FASHART BUSINESS"
         referrerPolicy="no-referrer"
-        className="relative z-10 w-full h-full object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_62%,transparent_98%)] drop-shadow-[0_0_24px_rgba(251,191,36,0.45)]"
+        className="animate-globe-alive relative z-10 w-full h-full object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_52%,transparent_84%)] select-none"
       />
     </div>
   );
@@ -76,6 +84,7 @@ export function WelcomeChoiceOverlay({
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('Stylisme');
   const [domainSearch, setDomainSearch] = useState('');
   const [studioName, setStudioName] = useState('');
+  const [profileStatus, setProfileStatus] = useState<string>(CREATOR_PROFILE_STATUSES[0].id);
   const [submitting, setSubmitting] = useState(false);
   const [isTraveling, setIsTraveling] = useState(false);
 
@@ -112,15 +121,12 @@ export function WelcomeChoiceOverlay({
   const isLight = theme === 'light';
   const t = UI_COPY[lang];
 
-  const isChoice = step === 'choice';
-  const useLightChrome = isLight && !isChoice;
-
   const triggerMagicStart = () => {
     if (isTraveling || submitting) return;
     setIsTraveling(true);
     window.setTimeout(() => {
       onChooseVisitor();
-    }, 740);
+    }, 900);
   };
 
   const handleConfirmWorkspace = async (connectGoogle: boolean) => {
@@ -128,11 +134,12 @@ export function WelcomeChoiceOverlay({
     setSubmitting(true);
     setIsTraveling(true);
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 740));
+      await new Promise((resolve) => window.setTimeout(resolve, 900));
       await onChooseWorkspace({
         category: selectedCategory,
         specialty: selectedSpecialty,
         studioName: studioName.trim(),
+        profileStatus: profileStatus.trim() || 'Créateur Indépendant',
         connectGoogle,
       });
     } catch {
@@ -144,53 +151,79 @@ export function WelcomeChoiceOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-hidden flex flex-col justify-between transition-colors ${
-        useLightChrome
-          ? 'bg-gradient-to-br from-[#f8faff] via-[#eef4ff] to-[#fff1f6] text-slate-900'
-          : 'bg-black text-white'
+      className={`fixed inset-0 h-[100dvh] z-50 overflow-hidden flex flex-col justify-between transition-colors ${
+        step === 'choice'
+          ? 'bg-black text-white'
+          : isLight
+            ? 'bg-gradient-to-br from-[#f8faff] via-[#eef4ff] to-[#fff1f6] text-slate-900'
+            : 'bg-gradient-to-br from-[#020617] via-[#07153a] to-[#1d0b2b] text-white'
       }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-choice-title"
     >
-      {/* Sovereign Obsidian & Brushed-Gold Power Gate Transition */}
+      {/* Starburst Spark Flash Transition Into Page 2 (Zero Round Circles) */}
       {isTraveling && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 overflow-hidden flex"
+          className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
         >
-          <div className="animate-gate-close-left w-1/2 h-full bg-gradient-to-r from-black via-[#060609] to-[#0b0a0e] border-r border-amber-400/65 shadow-[12px_0_45px_rgba(0,0,0,0.95)]" />
-          <div className="animate-gate-close-right w-1/2 h-full bg-gradient-to-l from-black via-[#060609] to-[#0b0a0e] border-l border-amber-400/65 shadow-[-12px_0_45px_rgba(0,0,0,0.95)]" />
-          <div className="animate-power-horizon absolute top-1/2 left-1/2 w-[90vw] h-[2px] bg-gradient-to-r from-transparent via-amber-300 to-transparent shadow-[0_0_24px_rgba(251,191,36,0.95)]" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-black/90 border border-amber-400/40">
-            <span className="font-editorial tracking-[0.28em] text-sm sm:text-base text-amber-200 uppercase whitespace-nowrap">
-              Fashart Business
-            </span>
-          </div>
+          {/* Full-screen Luminous Flash Bloom Peak */}
+          <div className="animate-spark-flash-veil absolute inset-0 bg-gradient-to-br from-[#fffdf7] via-[#fde68a] to-[#ffe4e6]" />
+
+          {/* Razor-Sharp Horizontal & Vertical Flare Cross */}
+          <div className="animate-spark-needle-x absolute top-[56%] left-1/2 w-[150vmax] h-[16vmax] bg-gradient-to-r from-transparent via-white via-amber-200 to-transparent shadow-[0_0_60px_rgba(255,255,255,0.95)]" />
+
+          {/* Primary 4-Point Celestial Starburst Flash */}
+          <div className="animate-spark-star-main absolute top-[56%] left-1/2 w-[92vmax] h-[92vmax] bg-gradient-to-br from-white via-amber-200 to-rose-300 shadow-[0_0_90px_rgba(255,250,235,0.98)]" />
+
+          {/* Secondary Rotated 4-Point Diamond Starburst (8-Point Spark Core) */}
+          <div className="animate-spark-star-sub absolute top-[56%] left-1/2 w-[80vmax] h-[80vmax] bg-gradient-to-tr from-sky-200 via-white to-amber-300" />
+
+          {/* Shooting Radial Spark Needles Bursting Outward */}
+          {[0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336].map((deg, idx) => (
+            <div
+              key={deg}
+              style={{ ['--ang' as string]: `${deg}deg`, animationDelay: `${(idx % 3) * 45}ms` }}
+              className="animate-spark-streak absolute top-[56%] left-1/2 w-24 sm:w-40 h-1.5 sm:h-2 bg-gradient-to-r from-amber-300 via-white to-rose-300 shadow-[0_0_16px_rgba(255,248,210,0.98)]"
+            />
+          ))}
         </div>
       )}
 
+      {/* Blended Multi-Color Outer Perimeter Frame Only Around Screen Edges */}
       <div
-        className={`flex-1 min-h-0 flex flex-col justify-between overflow-y-auto ${
-          isTraveling ? 'animate-power-push pointer-events-none' : ''
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[3px] z-40 bg-gradient-to-r from-blue-500 via-rose-500 via-amber-400 to-cyan-400"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-[3px] z-40 bg-gradient-to-r from-cyan-400 via-amber-400 via-rose-500 to-blue-500"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 left-0 w-[3px] z-40 bg-gradient-to-b from-blue-500 via-rose-500 via-amber-400 to-cyan-400"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 right-0 w-[3px] z-40 bg-gradient-to-b from-cyan-400 via-amber-400 via-rose-500 to-blue-500"
+      />
+
+      <div
+        className={`relative flex-1 min-h-0 flex flex-col justify-between overflow-hidden ${
+          isTraveling ? 'animate-whitesand-suction pointer-events-none' : ''
         }`}
       >
-        {/* Top Bar: Language + Theme on Left, Passale Quick Entry on Right */}
-        <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 pt-4 pb-2 shrink-0">
-          <div className="flex items-center gap-2">
-            <div
-              className={`inline-flex items-center rounded-xl border p-0.5 text-xs font-semibold ${
-                useLightChrome
-                  ? 'bg-white/95 border-blue-200 text-slate-700 shadow-sm'
-                  : 'bg-[#0a0a0f]/95 border-amber-400/25 text-amber-100'
-              }`}
-            >
+        {/* Top Bar: Language + Theme on Left, Official Passale Ribbon P Logo on Right */}
+        <header className="relative z-30 flex items-center justify-between px-3 sm:px-8 pt-2.5 pb-1 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="inline-flex items-center rounded-xl border border-blue-400/35 bg-[#081538]/85 p-0.5 text-[11px] sm:text-xs font-semibold text-sky-100 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => onLangChange('fr')}
-                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors ${
                   lang === 'fr'
-                    ? 'bg-amber-400 text-black font-bold'
+                    ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white font-bold'
                     : 'hover:opacity-80'
                 }`}
               >
@@ -199,9 +232,9 @@ export function WelcomeChoiceOverlay({
               <button
                 type="button"
                 onClick={() => onLangChange('en')}
-                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors ${
                   lang === 'en'
-                    ? 'bg-amber-400 text-black font-bold'
+                    ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white font-bold'
                     : 'hover:opacity-80'
                 }`}
               >
@@ -212,15 +245,15 @@ export function WelcomeChoiceOverlay({
             <button
               type="button"
               onClick={() => onThemeChange(isLight ? 'dark' : 'light')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
-                useLightChrome
-                  ? 'bg-white/95 border-blue-200 text-slate-800 hover:bg-blue-50 shadow-sm'
-                  : 'bg-[#0a0a0f]/95 border-amber-400/25 text-amber-100 hover:border-amber-300/60'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors backdrop-blur-sm ${
+                isLight
+                  ? 'bg-white/95 border-blue-200 text-slate-900 hover:bg-blue-50'
+                  : 'bg-[#081538]/85 border-blue-400/35 text-sky-100 hover:bg-blue-900/60'
               }`}
               aria-label={isLight ? t.darkMode : t.lightMode}
             >
               {isLight ? (
-                <Moon className="w-3.5 h-3.5 text-amber-300" />
+                <Moon className="w-3.5 h-3.5 text-blue-600" />
               ) : (
                 <Sun className="w-3.5 h-3.5 text-amber-300" />
               )}
@@ -232,188 +265,168 @@ export function WelcomeChoiceOverlay({
             type="button"
             onClick={triggerMagicStart}
             disabled={isTraveling}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
-              useLightChrome
-                ? 'bg-white/95 border-blue-300 text-blue-900 hover:border-rose-400 shadow-sm'
-                : 'bg-[#0a0a0f]/95 border-amber-400/40 text-amber-100 hover:border-amber-300'
-            }`}
+            className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-xl border border-amber-300/50 bg-[#06122E] text-white hover:border-rose-400 text-xs font-semibold transition-all shadow-[0_0_20px_rgba(251,191,36,0.2)]"
           >
-            <span className="tracking-wide">Passale</span>
-            <span className="w-5 h-5 rounded-md bg-gradient-to-br from-amber-300 to-amber-500 text-black font-bold flex items-center justify-center text-[11px] shadow-sm">
-              P
+            <span className="tracking-wider bg-gradient-to-r from-amber-200 via-white to-rose-200 bg-clip-text text-transparent font-bold">
+              Passale
             </span>
+            <img
+              src="/assets/aistudio/image_67da315e.png"
+              alt="Logo Passale"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#faf8f5] p-0.5 object-contain border border-amber-300/65 shadow-sm"
+            />
           </button>
         </header>
 
-        {/* Main Full-Screen Welcome Experience */}
-        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-6 pb-3 pt-1">
+        {/* Unified Full-Screen Welcome Experience (Zero Inner Frame Between Hosts and Page) */}
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-between px-1 sm:px-6 pb-2 sm:pb-3 pt-0">
           {step === 'choice' ? (
-            <div className="w-full h-full flex flex-col items-center justify-between text-center gap-3 sm:gap-4">
-              {/* Brand Header */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="p-1 rounded-xl border border-amber-400/65 bg-black shadow-md">
+            <div className="w-full h-full flex flex-col items-center justify-between text-center">
+              {/* Restored Official FASHART BUSINESS Logo + Calligraphic Script Font */}
+              <div className="relative z-20 flex items-center gap-2.5 sm:gap-3 shrink-0 px-2 pt-0.5">
+                <div className="p-0.5 sm:p-1 rounded-xl border border-rose-400/60 bg-white shadow-[0_0_20px_rgba(244,63,94,0.28)] shrink-0">
                   <img
                     src="/assets/fashart_business_logo.jpg"
                     alt="Logo FASHART BUSINESS"
-                    className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-lg"
+                    className="w-9 h-9 sm:w-12 sm:h-12 object-contain rounded-lg"
                   />
                 </div>
                 <div className="text-left">
                   <h1
                     id="welcome-choice-title"
-                    className="font-editorial text-2xl sm:text-4xl tracking-tight leading-none text-white"
+                    className="font-fashart font-normal text-[28px] sm:text-[40px] md:text-[46px] leading-[1.05] text-white drop-shadow-[0_2px_16px_rgba(251,191,36,0.35)]"
                   >
-                    <span className="text-amber-300 font-semibold italic">F</span>
-                    <span>ashart </span>
-                    <span className="text-amber-300 font-semibold italic">B</span>
-                    <span>usiness</span>
+                    <span className="text-sky-300">F</span>
+                    <span className="text-white">ashart </span>
+                    <span className="text-rose-400">B</span>
+                    <span className="bg-gradient-to-r from-amber-200 via-amber-100 to-rose-300 bg-clip-text text-transparent">
+                      usiness
+                    </span>
                   </h1>
-                  <p className="text-xs sm:text-sm font-medium mt-0.5 text-amber-300/90">
+                  <p className="text-[11px] sm:text-sm font-medium mt-0.5 text-rose-300">
                     {t.brandSubtitle}
                   </p>
                 </div>
               </div>
 
-              {/* Pure Pitch-Black Stage with Luxury Golden Globe, Massive Mystery Light & Transparent Hosts */}
-              <div className="relative w-full flex-1 min-h-[260px] rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-300/40 shadow-[0_24px_80px_rgba(0,0,0,0.95)] bg-black">
-                {/* Pure Pitch-Black Background (#000000) with Subtle Star Dust */}
+              {/* Seamless Unified Hosts & Dynamic World Stage — Centered Perfectly Vertically & Horizontally */}
+              <div className="relative w-full flex-1 min-h-[210px] flex items-center justify-center overflow-visible">
+                {/* ONE Single Giant Radiant Fire / Light Dead-Center Between Their Open Hands */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-black"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-35"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(1.5px 1.5px at 24px 36px, #fef3c7, transparent), radial-gradient(1px 1px at 96px 84px, #fde68a, transparent), radial-gradient(1px 1px at 176px 52px, #ffffff, transparent)',
-                    backgroundSize: '280px 160px',
-                  }}
-                />
-
-                {/* Massive Volumetric Mystery Light Radiating Behind & Through the Center */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[680px] sm:h-[680px] md:w-[820px] md:h-[820px] z-[5]"
+                  className="pointer-events-none absolute top-[56%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[760px] sm:h-[760px] md:w-[940px] md:h-[940px] z-[5]"
                 >
                   <img
                     src={cosmicMysteryLightImg}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_45%,transparent_88%)] opacity-95 select-none"
+                    className={`w-full h-full object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_46%,transparent_88%)] select-none transition-transform duration-700 ${
+                      isTraveling ? 'scale-150 opacity-100 brightness-150' : 'animate-magic-star-halo opacity-90'
+                    }`}
                   />
                 </div>
 
-                {/* Vertical Golden Revelation Shaft Connecting Top Globe to the Center Portal */}
+                {/* Vertical Golden Revelation Shaft Connecting Top Dynamic Globe to Center Fire */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none animate-cosmic-beam absolute top-8 bottom-0 left-1/2 w-64 sm:w-96 z-[6] bg-[linear-gradient(180deg,_rgba(254,243,199,0.34)_0%,_rgba(251,191,36,0.22)_46%,_rgba(255,255,255,0.08)_82%,_transparent_100%)] blur-2xl"
+                  className="pointer-events-none animate-cosmic-beam absolute top-8 bottom-0 left-1/2 w-56 sm:w-96 z-[6] bg-[linear-gradient(180deg,_rgba(254,243,199,0.32)_0%,_rgba(251,191,36,0.18)_48%,_rgba(255,255,255,0.08)_84%,_transparent_100%)] blur-2xl"
                 />
 
-                {/* Top Center: Luxury Golden World Globe ("le monde en haut") */}
-                <div className="relative z-20 flex flex-col items-center pt-1.5 sm:pt-3 pointer-events-none">
+                {/* Top Center: Dynamic Frameless Art & Business World Globe */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
                   <WorldGlobeIllustration />
                 </div>
 
-                {/* Transparent Cutout Hosts Framing Left & Right over Pure Pitch-Black (#000000) */}
-                <div className="absolute inset-x-0 bottom-0 top-6 sm:top-8 z-[15] flex items-end justify-center pointer-events-none">
+                {/* Centered Hosts Cutout Vertically & Horizontally With Soft Bottom Blend Into Black */}
+                <div className="absolute inset-x-0 top-12 sm:top-20 bottom-0 z-[15] flex items-center justify-center pointer-events-none px-0.5 sm:px-4">
                   <img
                     src="/assets/hosts_welcome_cutout.png"
-                    alt="Hôtes de bienvenue FASHART BUSINESS"
+                    alt="Hôtes de bienvenue Fashart Business"
                     referrerPolicy="no-referrer"
-                    className="h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_0_28px_rgba(251,191,36,0.22)] select-none"
+                    className="w-full max-w-4xl max-h-full object-contain object-center [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] drop-shadow-[0_0_24px_rgba(251,191,36,0.2)] select-none"
                   />
                 </div>
 
-                {/* Foreground Mystery Light Beacon Between Their Open Hands + Charismatic "Bienvenue" */}
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-between py-2 sm:py-4 px-4 pointer-events-none">
-                  {/* Top spacer for globe height */}
-                  <div className="h-20 sm:h-28 shrink-0" />
-
-                  {/* Charismatic "Bienvenue" Perfectly Framed Between Their Heads */}
-                  <div className="relative max-w-md px-5 py-2 rounded-2xl bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.68)_0%,_rgba(0,0,0,0.22)_70%,_transparent_100%)] text-center">
-                    <p className="text-[10px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-amber-200 drop-shadow-[0_2px_12px_rgba(251,191,36,0.9)]">
+                {/* Centered "Bienvenue" Floating Cleanly in Open Middle Above Hands */}
+                <div className="absolute inset-x-0 top-12 sm:top-20 bottom-0 z-[25] flex flex-col items-center justify-center px-2 pointer-events-none">
+                  <div className="relative px-6 py-2 text-center -translate-y-4 sm:-translate-y-6">
+                    {/* Frameless Soft Royal-Purple & Obsidian Atmospheric Contrast Cloud Behind Text */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-x-6 -inset-y-2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(8,3,24,0.88)_0%,rgba(26,5,54,0.68)_52%,transparent_80%)] blur-md"
+                    />
+                    <p className="relative text-[10px] sm:text-xs font-bold tracking-[0.26em] uppercase text-[#fde68a] [text-shadow:0_2px_10px_rgba(0,0,0,0.98)]">
                       Fashart Business · Passale
                     </p>
                     <h2
-                      className="font-editorial italic font-semibold text-4xl sm:text-6xl md:text-7xl leading-none mt-0.5 bg-gradient-to-b from-white via-amber-100 to-amber-300 bg-clip-text text-transparent drop-shadow-[0_4px_26px_rgba(251,191,36,0.95)]"
+                      className="relative font-fashart font-normal text-[46px] sm:text-[72px] md:text-[84px] leading-[1.02] mt-0.5 text-[#fff6df] [text-shadow:0_3px_14px_rgba(0,0,0,1),0_0_22px_rgba(147,51,234,0.92),0_0_40px_rgba(244,63,94,0.85)]"
                     >
                       {lang === 'en' ? 'Welcome' : 'Bienvenue'}
                     </h2>
-                    <p className="text-xs sm:text-sm font-medium text-amber-50/95 mt-1 drop-shadow-[0_2px_10px_rgba(0,0,0,1)]">
-                      {lang === 'en'
-                        ? 'Discover what shines inside our global universe'
-                        : 'Découvrez ce qui brille au cœur de notre univers mondial'}
-                    </p>
+                    <div
+                      aria-hidden="true"
+                      className="relative mx-auto mt-1 h-[2px] w-28 sm:w-40 rounded-full bg-gradient-to-r from-transparent via-amber-300 via-rose-400 to-transparent shadow-[0_0_12px_rgba(251,191,36,0.95)]"
+                    />
                   </div>
 
-                  {/* Massive Interactive Mystery Light Sphere Right Between Their Hands */}
                   <button
                     type="button"
                     onClick={triggerMagicStart}
                     disabled={isTraveling}
                     aria-label={t.startButton}
-                    className="pointer-events-auto group relative mb-1 sm:mb-2 w-36 h-36 sm:w-52 sm:h-52 md:w-60 md:h-60 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                  >
-                    <img
-                      src={cosmicMysteryLightImg}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="animate-magic-star-halo w-full h-full object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_42%,transparent_86%)] scale-110 group-hover:scale-125 transition-transform duration-300 select-none"
-                    />
-                    <span className="absolute w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.98)_0%,_rgba(254,240,138,0.85)_40%,_rgba(245,158,11,0.2)_78%,_transparent_100%)] blur-sm group-hover:scale-125 transition-transform duration-300" />
-                  </button>
+                    className="pointer-events-auto absolute top-[54%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-24 sm:w-64 sm:h-44 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80"
+                  />
                 </div>
               </div>
 
-              {/* Two Authoritative Direct Choices Spanning Full Width */}
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+              {/* Compact Side-by-Side Choices on Android & Desktop Leaving Full Room for Both Hosts */}
+              <div className="relative z-30 w-full px-1.5 sm:px-0 grid grid-cols-2 gap-2 sm:gap-3 shrink-0 pt-1.5 sm:pt-2">
                 <button
                   type="button"
                   onClick={triggerMagicStart}
                   disabled={isTraveling}
-                  className="group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-black shadow-[0_12px_34px_rgba(251,191,36,0.32)] hover:brightness-105 transition-all flex items-center justify-between gap-3 text-left"
+                  className="group relative p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-rose-400 text-[#05102E] shadow-[0_10px_28px_rgba(244,63,94,0.28)] hover:brightness-105 transition-all flex items-center justify-between gap-2 sm:gap-3 text-left"
                 >
-                  <div>
-                    <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
-                      <span>{t.startButton}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-bold text-sm sm:text-xl leading-tight">
+                      <span className="truncate">{t.startButton}</span>
                     </div>
-                    <p className="text-xs text-black/80 font-medium mt-0.5">
+                    <p className="text-[10px] sm:text-xs text-[#05102E]/85 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">
                       {lang === 'en'
-                        ? 'Open the video & photo feed immediately'
-                        : 'Entrer directement dans le flux vidéos & photos'}
+                        ? 'Global video & photo feed'
+                        : 'Flux mondial vidéos & photos'}
                     </p>
                   </div>
-                  <span className="w-10 h-10 rounded-xl bg-black text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight className="w-5 h-5" />
+                  <span className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#05102E] text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setStep('workspace-setup')}
-                  className="group p-4 sm:p-5 rounded-2xl border border-amber-300/40 bg-[#09090d] hover:bg-[#12121a] hover:border-amber-300/80 text-white transition-all flex items-center justify-between gap-3 text-left shadow-lg"
+                  className="group p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-blue-400/50 bg-[#071436]/90 hover:bg-[#0B1C4A] hover:border-rose-400 text-white transition-all flex items-center justify-between gap-2 sm:gap-3 text-left shadow-lg backdrop-blur-sm"
                 >
-                  <div>
-                    <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
-                      <Briefcase className="w-4 h-4 text-amber-300" />
-                      <span>{t.creatorCardTitle}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-bold text-sm sm:text-xl leading-tight">
+                      <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 shrink-0" />
+                      <span className="truncate">{t.creatorCardTitle}</span>
                     </div>
-                    <p className="text-xs text-neutral-300 mt-0.5">
+                    <p className="text-[10px] sm:text-xs mt-0.5 text-sky-200/85 line-clamp-1 sm:line-clamp-none">
                       {lang === 'en'
-                        ? 'Choose your Art or Business studio'
-                        : 'Choisir mon domaine Art ou Business'}
+                        ? 'Art or Business studio'
+                        : 'Domaine Art ou Business'}
                     </p>
                   </div>
-                  <span className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight className="w-5 h-5" />
+                  <span className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-blue-600 to-rose-500 text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform shadow-sm">
+                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                   </span>
                 </button>
               </div>
             </div>
           ) : (
           /* Workspace Setup View (Opened when creator chooses to create an account/studio after entering) */
-          <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+          <div className="flex-1 min-h-0 flex items-center justify-center py-2 w-full">
             <div
               className={`w-full max-w-4xl rounded-3xl border p-5 sm:p-7 shadow-2xl space-y-4 ${
                 isLight
@@ -437,11 +450,11 @@ export function WelcomeChoiceOverlay({
                 <div className="flex items-center gap-2">
                   <img
                     src="/assets/fashart_business_logo.jpg"
-                    alt="FASHART BUSINESS"
+                    alt="Logo FASHART BUSINESS"
                     className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain border border-amber-300/60"
                   />
-                  <span className="text-xs font-semibold text-amber-500 dark:text-amber-300">
-                    FASHART BUSINESS
+                  <span className="font-fashart text-xl text-amber-500 dark:text-amber-300">
+                    Fashart Business
                   </span>
                 </div>
               </div>
@@ -578,6 +591,35 @@ export function WelcomeChoiceOverlay({
                 })}
               </div>
 
+              <div className="space-y-2">
+                <p className={`text-xs font-medium ${isLight ? 'text-slate-700' : 'text-sky-200'}`}>
+                  {lang === 'en'
+                    ? 'Your creator profile status (Student, Independent, Brand...)'
+                    : 'Statut de votre profil (Étudiant(e), Indépendant, Entreprise...)'}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {CREATOR_PROFILE_STATUSES.map((st) => {
+                    const active = profileStatus === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setProfileStatus(st.id)}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors ${
+                          active
+                            ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white border-transparent shadow-sm'
+                            : isLight
+                              ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-rose-300'
+                              : 'bg-[#040D28] border-blue-400/25 text-sky-200 hover:border-rose-400'
+                        }`}
+                      >
+                        {lang === 'en' ? st.labelEn : st.labelFr}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <label className="block space-y-1.5 text-xs">
                 <span className={isLight ? 'text-slate-700 font-medium' : 'text-sky-200'}>
                   {t.studioInputLabel}
@@ -624,7 +666,7 @@ export function WelcomeChoiceOverlay({
                           : 'bg-[#0B1C4A] hover:bg-blue-900 border border-blue-400/35 text-sky-100'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <ArrowRight className="w-4 h-4 text-[#f5d061]" />
                     <span>{t.openSpace}</span>
                   </button>
                 </div>

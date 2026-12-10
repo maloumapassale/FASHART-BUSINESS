@@ -1,9 +1,12 @@
-import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
+  Check,
   Film,
+  GraduationCap,
   Heart,
   Image as ImageIcon,
+  Link as LinkIcon,
   LogIn,
   LogOut,
   Music,
@@ -13,9 +16,9 @@ import {
   Shirt,
   Trash2,
   Upload,
-  User as UserIcon,
 } from 'lucide-react';
 import {
+  CREATOR_PROFILE_STATUSES,
   FashionPost,
   FIELD_LIMITS,
   formatCompactCount,
@@ -34,10 +37,21 @@ export interface WorkspaceMediaItem {
   addedAtMs: number;
 }
 
+export interface LocalCreatorProfile {
+  displayName: string;
+  handle: string;
+  bio: string;
+  styleSignature: string;
+  profileStatus: string;
+  preferredMusicUrl?: string;
+  preferredMusicTitle?: string;
+}
+
 interface ProfileViewProps {
   mode: 'profile' | 'saved';
   isSignedIn: boolean;
   userProfile: PublicCreatorProfile | null;
+  localCreatorProfile: LocalCreatorProfile;
   allPosts: FashionPost[];
   likedIds: Set<string>;
   bookmarkedIds: Set<string>;
@@ -51,18 +65,24 @@ interface ProfileViewProps {
     handle: string;
     bio: string;
     styleSignature: string;
+    profileStatus: string;
+    preferredMusicUrl?: string;
+    preferredMusicTitle?: string;
   }) => Promise<void>;
   onOpenPostInFeed: (postId: string) => void;
   onOpenPublishModal: () => void;
   onImportWorkspaceMedia?: (item: WorkspaceMediaItem) => void;
   onRemoveWorkspaceMedia?: (id: string) => void;
+  onUpdateWorkspaceMediaMusic?: (id: string, musicUrl: string, soundTitle: string) => void;
   onPublishWorkspaceMedia?: (item: WorkspaceMediaItem) => void;
+  onOpenMusicPicker?: (post: FashionPost) => void;
 }
 
 export function ProfileView({
   mode,
   isSignedIn,
   userProfile,
+  localCreatorProfile,
   allPosts,
   likedIds,
   bookmarkedIds,
@@ -76,26 +96,68 @@ export function ProfileView({
   onOpenPublishModal,
   onImportWorkspaceMedia,
   onRemoveWorkspaceMedia,
+  onUpdateWorkspaceMediaMusic,
   onPublishWorkspaceMedia,
+  onOpenMusicPicker,
 }: ProfileViewProps) {
   const t = UI_COPY[lang];
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'looks' | 'saved' | 'likes'>(
     mode === 'saved' ? 'saved' : 'looks',
   );
+
+  const effectiveProfile: PublicCreatorProfile = userProfile || {
+    uid: 'local_creator',
+    handle: localCreatorProfile.handle || '@createur.fashart',
+    displayName: localCreatorProfile.displayName || (lang === 'en' ? 'My Creator Studio' : 'Mon Profil Créateur'),
+    bio:
+      localCreatorProfile.bio ||
+      (lang === 'en'
+        ? 'Art & Business creator on FASHART BUSINESS.'
+        : 'Créateur sur FASHART BUSINESS · Arts & Business.'),
+    styleSignature: localCreatorProfile.styleSignature || 'Art & Business',
+    profileStatus: localCreatorProfile.profileStatus || 'Étudiant(e)',
+    preferredMusicUrl: localCreatorProfile.preferredMusicUrl || AUDIO_PRESETS[0].url,
+    preferredMusicTitle:
+      localCreatorProfile.preferredMusicTitle ||
+      (lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr),
+    isPublic: true,
+    followersCount: 0,
+    followingCount: 0,
+    createdAtMs: Date.now(),
+  };
+
   const [editing, setEditing] = useState(false);
-  const [displayName, setDisplayName] = useState(userProfile?.displayName || '');
-  const [handle, setHandle] = useState(userProfile?.handle || '');
-  const [styleSignature, setStyleSignature] = useState(userProfile?.styleSignature || '');
-  const [bio, setBio] = useState(userProfile?.bio || '');
+  const [displayName, setDisplayName] = useState(effectiveProfile.displayName);
+  const [handle, setHandle] = useState(effectiveProfile.handle);
+  const [styleSignature, setStyleSignature] = useState(effectiveProfile.styleSignature);
+  const [profileStatus, setProfileStatus] = useState(
+    effectiveProfile.profileStatus || 'Créateur Indépendant',
+  );
+  const [bio, setBio] = useState(effectiveProfile.bio);
   const [saving, setSaving] = useState(false);
 
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
-  const [selectedMusicUrl, setSelectedMusicUrl] = useState(AUDIO_PRESETS[0].url);
-  const [selectedMusicTitle, setSelectedMusicTitle] = useState(
-    lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr,
+  const [selectedMusicUrl, setSelectedMusicUrl] = useState(
+    effectiveProfile.preferredMusicUrl || AUDIO_PRESETS[0].url,
   );
+  const [selectedMusicTitle, setSelectedMusicTitle] = useState(
+    effectiveProfile.preferredMusicTitle ||
+      (lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr),
+  );
+  const [customAudioUrl, setCustomAudioUrl] = useState('');
+  const [customAudioTitle, setCustomAudioTitle] = useState('');
+  const [savingMusicPref, setSavingMusicPref] = useState(false);
+
+  useEffect(() => {
+    if (effectiveProfile.preferredMusicUrl) {
+      setSelectedMusicUrl(effectiveProfile.preferredMusicUrl);
+    }
+    if (effectiveProfile.preferredMusicTitle) {
+      setSelectedMusicTitle(effectiveProfile.preferredMusicTitle);
+    }
+  }, [effectiveProfile.preferredMusicUrl, effectiveProfile.preferredMusicTitle]);
 
   const wsVideoInputRef = useRef<HTMLInputElement | null>(null);
   const wsImageInputRef = useRef<HTMLInputElement | null>(null);
@@ -112,10 +174,11 @@ export function ProfileView({
     currentTab === 'saved' ? savedPosts : currentTab === 'likes' ? likedPosts : myPosts;
 
   const startEdit = () => {
-    setDisplayName(userProfile?.displayName || '');
-    setHandle(userProfile?.handle || '');
-    setStyleSignature(userProfile?.styleSignature || '');
-    setBio(userProfile?.bio || '');
+    setDisplayName(effectiveProfile.displayName);
+    setHandle(effectiveProfile.handle);
+    setStyleSignature(effectiveProfile.styleSignature);
+    setProfileStatus(effectiveProfile.profileStatus || 'Créateur Indépendant');
+    setBio(effectiveProfile.bio);
     setEditing(true);
   };
 
@@ -123,10 +186,37 @@ export function ProfileView({
     e.preventDefault();
     setSaving(true);
     try {
-      await onUpdateProfile({ displayName, handle, styleSignature, bio });
+      await onUpdateProfile({
+        displayName,
+        handle,
+        styleSignature,
+        profileStatus: profileStatus.trim() || 'Créateur Indépendant',
+        bio,
+        preferredMusicUrl: selectedMusicUrl,
+        preferredMusicTitle: selectedMusicTitle,
+      });
       setEditing(false);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveStudioMusicToProfile = async (url: string, title: string) => {
+    setSelectedMusicUrl(url);
+    setSelectedMusicTitle(title);
+    setSavingMusicPref(true);
+    try {
+      await onUpdateProfile({
+        displayName: effectiveProfile.displayName,
+        handle: effectiveProfile.handle,
+        styleSignature: effectiveProfile.styleSignature,
+        profileStatus: effectiveProfile.profileStatus || 'Créateur Indépendant',
+        bio: effectiveProfile.bio,
+        preferredMusicUrl: url,
+        preferredMusicTitle: title,
+      });
+    } finally {
+      setSavingMusicPref(false);
     }
   };
 
@@ -194,8 +284,8 @@ export function ProfileView({
       if (!res.ok || !data.url) {
         throw new Error(data.error || 'Audio error');
       }
-      setSelectedMusicUrl(data.url);
-      setSelectedMusicTitle(file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Ma Musique');
+      const title = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Ma Musique';
+      await handleSaveStudioMusicToProfile(data.url, title);
     } catch (err) {
       setImportError(
         err instanceof Error
@@ -216,7 +306,7 @@ export function ProfileView({
         isLight ? 'bg-[#F4F7FF] text-slate-900' : 'bg-[#03091B] text-white'
       }`}
     >
-      <div className="w-full space-y-8">
+      <div className="w-full space-y-6">
         {mode === 'saved' ? (
           <div className="border-b border-blue-400/20 pb-6 flex items-end justify-between gap-4">
             <div>
@@ -231,47 +321,10 @@ export function ProfileView({
               {savedPosts.length}
             </span>
           </div>
-        ) : !isSignedIn || !userProfile ? (
-          <div
-            className={`relative border ring-1 ring-inset rounded-3xl p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl overflow-hidden ${
-              isLight ? 'bg-white border-blue-200 ring-rose-100' : 'bg-[#071436] border-blue-400/30 ring-rose-400/35'
-            }`}
-          >
-            <FloralCorner position="top-left" />
-            <FloralCorner position="bottom-right" />
-            <div className="flex items-start gap-4 max-w-lg">
-              <img
-                src="/assets/fashart_business_logo.jpg"
-                alt="FASHART BUSINESS"
-                className="w-16 h-16 rounded-2xl bg-white p-1 object-contain shrink-0 border border-blue-400/30"
-              />
-              <div className="space-y-2">
-                <div className={`flex items-center gap-2 text-xs font-medium ${isLight ? 'text-rose-600' : 'text-rose-300'}`}>
-                  <UserIcon className="w-4 h-4" />
-                  <span>FASHART BUSINESS</span>
-                </div>
-                <h1 className="font-editorial text-3xl">
-                  {lang === 'en' ? 'Your Art & Business Showcase' : 'Votre vitrine Art & Business'}
-                </h1>
-                <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-sky-200/80'}`}>
-                  {lang === 'en'
-                    ? 'Sign in with Google to publish your videos, photos, music tracks, and WhatsApp business links.'
-                    : 'Connectez-vous avec Google pour publier vos vidéos, photos, musiques et coordonnées WhatsApp.'}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 hover:opacity-95 text-white text-sm font-medium flex items-center gap-2 whitespace-nowrap shrink-0 transition-opacity shadow-sm"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>{t.enterGoogle}</span>
-            </button>
-          </div>
         ) : (
+          /* Always-Available Editable Creator Profile Card (With Profile Status like Étudiant(e) & Google Sync) */
           <div
-            className={`relative border ring-1 ring-inset rounded-3xl p-6 space-y-6 shadow-xl overflow-hidden ${
+            className={`relative border ring-1 ring-inset rounded-3xl p-6 space-y-5 shadow-xl overflow-hidden ${
               isLight ? 'bg-white border-blue-200 ring-rose-100' : 'bg-[#071436] border-blue-400/30 ring-rose-400/35'
             }`}
           >
@@ -279,66 +332,103 @@ export function ProfileView({
             <FloralCorner position="bottom-right" />
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-rose-500 text-white font-editorial text-2xl flex items-center justify-center shrink-0">
-                  {userProfile.displayName.slice(0, 2).toUpperCase()}
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-rose-500 text-white font-editorial text-2xl flex items-center justify-center shrink-0 shadow-md">
+                  {effectiveProfile.displayName.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="space-y-1">
-                  <h1 className="font-editorial text-3xl leading-none">{userProfile.displayName}</h1>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h1 className="font-editorial text-3xl leading-none">
+                      {effectiveProfile.displayName}
+                    </h1>
+                    {effectiveProfile.profileStatus && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-500 dark:text-amber-300">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        <span>{effectiveProfile.profileStatus}</span>
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-2 text-xs flex-wrap">
-                    <span className="text-rose-400 font-medium">{userProfile.handle}</span>
+                    <span className="text-rose-500 dark:text-rose-400 font-medium">
+                      {effectiveProfile.handle}
+                    </span>
                     <span aria-hidden="true">·</span>
-                    <span className="opacity-80">{userProfile.styleSignature}</span>
+                    <span className="opacity-85">{effectiveProfile.styleSignature}</span>
+                    {selectedMusicTitle && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-300 font-medium">
+                          <Music className="w-3 h-3" />
+                          <span className="truncate max-w-[220px]">{selectedMusicTitle}</span>
+                        </span>
+                      </>
+                    )}
                   </div>
                   <p className={`text-sm pt-1 max-w-xl leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-200'}`}>
-                    {userProfile.bio}
+                    {effectiveProfile.bio}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={startEdit}
+                  onClick={editing ? () => setEditing(false) : startEdit}
                   className={`px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-colors ${
                     isLight
                       ? 'bg-slate-50 border-blue-200 text-slate-700 hover:bg-blue-50'
                       : 'bg-[#0B1C4A] hover:bg-blue-900 border-blue-400/30 text-sky-100'
                   }`}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Edit' : 'Modifier'}</span>
+                  <Pencil className="w-3.5 h-3.5 text-rose-400" />
+                  <span>{lang === 'en' ? 'Edit Profile & Status' : 'Modifier Profil & Statut'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onOpenPublishModal}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-xs font-medium text-white flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t.navPublish}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className={`p-2 rounded-xl border transition-colors ${
-                    isLight ? 'bg-slate-50 border-blue-200 text-slate-600' : 'bg-[#0B1C4A] border-blue-400/30 text-sky-200'
-                  }`}
-                  aria-label="Sign out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
+                {isSignedIn ? (
+                  <button
+                    type="button"
+                    onClick={onSignOut}
+                    className={`p-2 rounded-xl border transition-colors ${
+                      isLight ? 'bg-slate-50 border-blue-200 text-slate-600' : 'bg-[#0B1C4A] border-blue-400/30 text-sky-200'
+                    }`}
+                    aria-label="Sign out"
+                    title={lang === 'en' ? 'Sign out' : 'Se déconnecter'}
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                      isLight
+                        ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                        : 'bg-amber-400/15 border-amber-300/40 text-amber-200 hover:bg-amber-400/25'
+                    }`}
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>{lang === 'en' ? 'Sync Google' : 'Synchroniser Google'}</span>
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-6 pt-4 border-t border-blue-400/20 text-xs">
+            <div className="flex items-center gap-6 pt-3 border-t border-blue-400/20 text-xs">
               <div>
                 <span className="font-mono-tabular text-base font-semibold mr-1.5">
-                  {formatCompactCount(userProfile.followingCount)}
+                  {formatCompactCount(effectiveProfile.followingCount)}
                 </span>
                 <span className="opacity-70">{t.following}</span>
               </div>
               <div>
                 <span className="font-mono-tabular text-base font-semibold mr-1.5">
-                  {formatCompactCount(userProfile.followersCount)}
+                  {formatCompactCount(effectiveProfile.followersCount)}
                 </span>
                 <span className="opacity-70">{lang === 'en' ? 'Followers' : 'Abonnés'}</span>
               </div>
@@ -355,6 +445,52 @@ export function ProfileView({
                 onSubmit={handleSave}
                 className="pt-4 border-t border-blue-400/20 grid grid-cols-1 sm:grid-cols-2 gap-4"
               >
+                <div className="sm:col-span-2 space-y-2">
+                  <p className="text-xs font-semibold text-amber-500 dark:text-amber-300 flex items-center gap-1.5">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Profile Status (e.g. Student, Independent, Artist, Brand)'
+                        : 'Statut du profil (ex: Étudiant(e), Indépendant, Artiste, Entreprise)'}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CREATOR_PROFILE_STATUSES.map((st) => {
+                      const active = profileStatus === st.id;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setProfileStatus(st.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                            active
+                              ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white border-transparent shadow-sm'
+                              : isLight
+                                ? 'bg-slate-50 border-blue-200 text-slate-700 hover:border-rose-400'
+                                : 'bg-[#040D28] border-blue-400/25 text-sky-200 hover:border-rose-400'
+                          }`}
+                        >
+                          {lang === 'en' ? st.labelEn : st.labelFr}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <input
+                    type="text"
+                    maxLength={FIELD_LIMITS.profileStatusMax}
+                    value={profileStatus}
+                    onChange={(e) => setProfileStatus(e.target.value)}
+                    placeholder={
+                      lang === 'en'
+                        ? 'Or write custom status (e.g. Fashion Student)'
+                        : 'Ou précisez votre statut (ex: Étudiant(e) en Stylisme, Stagiaire...)'
+                    }
+                    className={`w-full border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-400 ${
+                      isLight ? 'bg-slate-50 border-blue-200' : 'bg-[#040D28] border-blue-400/25'
+                    }`}
+                  />
+                </div>
+
                 <label className="space-y-1 text-xs">
                   <span>{lang === 'en' ? 'Display Name' : 'Nom affiché'}</span>
                   <input
@@ -382,7 +518,7 @@ export function ProfileView({
                   />
                 </label>
                 <label className="space-y-1 text-xs sm:col-span-2">
-                  <span>{lang === 'en' ? 'Specialty' : 'Domaine Art / Business'}</span>
+                  <span>{lang === 'en' ? 'Specialty (Art or Business)' : 'Domaine Art / Business'}</span>
                   <input
                     type="text"
                     maxLength={FIELD_LIMITS.styleSignatureMax}
@@ -418,11 +554,149 @@ export function ProfileView({
                     disabled={saving}
                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-xs font-medium text-white disabled:opacity-50"
                   >
-                    {saving ? '...' : lang === 'en' ? 'Save' : 'Enregistrer'}
+                    {saving ? '...' : lang === 'en' ? 'Save Profile' : 'Enregistrer mon profil'}
                   </button>
                 </div>
               </form>
             )}
+          </div>
+        )}
+
+        {/* Creator Music Studio: Self-Serve Soundtrack Chooser, Live Audio Player & Custom Upload/URL */}
+        {mode === 'profile' && (
+          <div
+            className={`relative border rounded-3xl p-5 space-y-4 shadow-xl ${
+              isLight ? 'bg-white border-blue-200' : 'bg-[#071436] border-rose-400/30'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-rose-500 dark:text-rose-300 flex items-center gap-1.5">
+                  <Music className="w-3.5 h-3.5" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Creator Music Choice & Audio Studio'
+                      : 'Ma Musique de Créateur · Choisir librement votre son'}
+                  </span>
+                </p>
+                <h2 className="font-editorial text-xl sm:text-2xl mt-0.5">
+                  {lang === 'en'
+                    ? 'Pick, preview, or upload your own soundtrack'
+                    : 'Choisissez, écoutez ou importez votre musique personnelle'}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                disabled={uploadingMedia}
+                onClick={() => wsAudioInputRef.current?.click()}
+                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-50 shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'en' ? 'Import MP3 / WAV / M4A' : 'Importer ma musique (MP3 / M4A)'}
+                </span>
+              </button>
+            </div>
+
+            {/* Active Soundtrack & Live Audio Preview */}
+            <div
+              className={`rounded-2xl border p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+                isLight ? 'bg-slate-50 border-blue-200' : 'bg-[#040D28] border-blue-400/25'
+              }`}
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wider text-amber-500 dark:text-amber-300 font-semibold">
+                  {lang === 'en' ? 'Selected Creator Soundtrack' : 'Musique active dans votre espace'}
+                  {savingMusicPref ? ' · ...' : ''}
+                </p>
+                <p className="text-sm font-semibold truncate mt-0.5">♪ {selectedMusicTitle}</p>
+              </div>
+              {selectedMusicUrl && (
+                <audio
+                  key={selectedMusicUrl}
+                  src={selectedMusicUrl}
+                  controls
+                  preload="metadata"
+                  className="w-full md:w-80 h-9"
+                />
+              )}
+            </div>
+
+            {/* All 8 Curated Music Options */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {AUDIO_PRESETS.map((track) => {
+                const title = lang === 'en' ? track.titleEn : track.titleFr;
+                const genre = lang === 'en' ? track.genreEn : track.genreFr;
+                const active = selectedMusicUrl === track.url;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => void handleSaveStudioMusicToProfile(track.url, title)}
+                    className={`p-3 rounded-xl border text-left flex items-start justify-between gap-2 transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-blue-600/20 to-rose-500/20 border-rose-400 shadow-sm'
+                        : isLight
+                          ? 'bg-slate-50 border-blue-200 hover:border-blue-400'
+                          : 'bg-[#040D28] border-blue-400/20 hover:border-rose-400/60'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate">♪ {track.artist}</p>
+                      <p className="text-[11px] opacity-80 truncate">{title}</p>
+                      <p className="text-[10px] opacity-60 truncate mt-0.5">{genre}</p>
+                    </div>
+                    {active && <Check className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custom Audio Link Option */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <input
+                type="text"
+                maxLength={FIELD_LIMITS.soundTitleMax}
+                value={customAudioTitle}
+                onChange={(e) => setCustomAudioTitle(e.target.value)}
+                placeholder={lang === 'en' ? 'Track name (optional)...' : 'Nom de votre musique...'}
+                className={`border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-400 ${
+                  isLight ? 'bg-slate-50 border-blue-200' : 'bg-[#040D28] border-blue-400/25'
+                }`}
+              />
+              <div className="sm:col-span-2 flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <LinkIcon className="w-3.5 h-3.5 opacity-55 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="url"
+                    value={customAudioUrl}
+                    onChange={(e) => setCustomAudioUrl(e.target.value)}
+                    placeholder="https://... (.mp3 / .m4a / .wav)"
+                    className={`w-full border rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-rose-400 ${
+                      isLight ? 'bg-slate-50 border-blue-200' : 'bg-[#040D28] border-blue-400/25'
+                    }`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!customAudioUrl.trim() || savingMusicPref}
+                  onClick={() => {
+                    const url = customAudioUrl.trim();
+                    if (!url) return;
+                    const title =
+                      customAudioTitle.trim() ||
+                      (lang === 'en' ? 'My Custom Track' : 'Ma Musique Personnelle');
+                    void handleSaveStudioMusicToProfile(url, title);
+                    setCustomAudioUrl('');
+                    setCustomAudioTitle('');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-amber-400 text-[#05102E] text-xs font-bold disabled:opacity-40 shrink-0"
+                >
+                  {lang === 'en' ? 'Apply' : 'Choisir'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -439,13 +713,13 @@ export function ProfileView({
                   <span>
                     {lang === 'en'
                       ? 'Working Environment Media Studio'
-                      : 'Espace de Travail · Importer Vidéos, Photos & Musiques'}
+                      : 'Espace de Travail · Importer Vidéos & Photos'}
                   </span>
                 </p>
                 <h2 className="font-editorial text-xl sm:text-2xl mt-0.5">
                   {lang === 'en'
                     ? 'Import files directly into your workspace'
-                    : 'Importez vos vidéos, photos et sons dans votre Atelier'}
+                    : 'Importez vos vidéos et photos dans votre Atelier'}
                 </h2>
               </div>
 
@@ -508,60 +782,12 @@ export function ProfileView({
                         : 'Importer Photo(s)'}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  disabled={uploadingMedia}
-                  onClick={() => wsAudioInputRef.current?.click()}
-                  className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 ${
-                    isLight
-                      ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                      : 'bg-amber-400/15 border-amber-300/40 text-amber-200 hover:bg-amber-400/25'
-                  }`}
-                >
-                  <Music className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Import Music' : 'Importer Musique'}</span>
-                </button>
               </div>
             </div>
 
             {importError && (
               <p className="text-xs text-rose-400 font-medium">{importError}</p>
             )}
-
-            {/* Quick Default Music Choice for Imported Media */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              <span className="text-[11px] opacity-75 shrink-0">
-                {lang === 'en' ? 'Workspace soundtrack:' : 'Musique par défaut :'}
-              </span>
-              {AUDIO_PRESETS.slice(0, 4).map((track) => {
-                const title = lang === 'en' ? track.titleEn : track.titleFr;
-                const active = selectedMusicUrl === track.url;
-                return (
-                  <button
-                    key={track.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedMusicUrl(track.url);
-                      setSelectedMusicTitle(title);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap shrink-0 border transition-colors ${
-                      active
-                        ? 'bg-amber-400/25 border-amber-400 text-amber-600 dark:text-amber-300 font-semibold'
-                        : isLight
-                          ? 'bg-slate-50 border-blue-200 text-slate-700'
-                          : 'bg-[#040D28] border-blue-400/20 text-sky-200'
-                    }`}
-                  >
-                    ♪ {track.artist}
-                  </button>
-                );
-              })}
-              {selectedMusicUrl && !AUDIO_PRESETS.slice(0, 4).some((p) => p.url === selectedMusicUrl) && (
-                <span className="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 whitespace-nowrap shrink-0">
-                  ♪ {selectedMusicTitle}
-                </span>
-              )}
-            </div>
 
             {workspaceMedia.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
@@ -606,16 +832,40 @@ export function ProfileView({
                           ♪ {item.soundTitle || selectedMusicTitle}
                         </p>
                       </div>
-                      {onPublishWorkspaceMedia && (
-                        <button
-                          type="button"
-                          onClick={() => onPublishWorkspaceMedia(item)}
-                          className="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-rose-500 text-[#05102E] text-[11px] font-bold flex items-center justify-center gap-1 hover:brightness-105"
-                        >
-                          <Send className="w-3 h-3" />
-                          <span>{lang === 'en' ? 'Publish' : 'Publier sur Passale'}</span>
-                        </button>
-                      )}
+                      <div className="space-y-1.5">
+                        {onUpdateWorkspaceMediaMusic && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateWorkspaceMediaMusic(
+                                item.id,
+                                selectedMusicUrl,
+                                selectedMusicTitle,
+                              )
+                            }
+                            className={`w-full py-1 px-2 rounded-lg border text-[10px] font-medium flex items-center justify-center gap-1 transition-colors ${
+                              isLight
+                                ? 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50'
+                                : 'bg-[#0B1C4A] border-blue-400/30 text-sky-200 hover:border-rose-400'
+                            }`}
+                          >
+                            <Music className="w-3 h-3 text-rose-400" />
+                            <span>
+                              {lang === 'en' ? 'Apply selected music' : 'Mettre musique choisie'}
+                            </span>
+                          </button>
+                        )}
+                        {onPublishWorkspaceMedia && (
+                          <button
+                            type="button"
+                            onClick={() => onPublishWorkspaceMedia(item)}
+                            className="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-rose-500 text-[#05102E] text-[11px] font-bold flex items-center justify-center gap-1 hover:brightness-105"
+                          >
+                            <Send className="w-3 h-3" />
+                            <span>{lang === 'en' ? 'Publish' : 'Publier sur Passale'}</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -678,7 +928,7 @@ export function ProfileView({
             }`}
           >
             <p className="text-sm opacity-80">{t.emptyFilterTitle}</p>
-            {currentTab === 'looks' && isSignedIn && (
+            {currentTab === 'looks' && (
               <button
                 type="button"
                 onClick={onOpenPublishModal}
@@ -691,16 +941,18 @@ export function ProfileView({
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
             {displayedPosts.map((post) => (
-              <button
+              <div
                 key={post.id}
-                type="button"
-                onClick={() => onOpenPostInFeed(post.id)}
-                className={`relative group text-left rounded-2xl overflow-hidden border hover:border-rose-400 transition-colors shadow-lg ${
+                className={`relative group rounded-2xl overflow-hidden border hover:border-rose-400 transition-colors shadow-lg flex flex-col ${
                   isLight ? 'bg-white border-blue-200' : 'bg-[#071436] border-blue-400/25'
                 }`}
               >
                 <FloralCorner position="top-left" className="w-5 h-5" />
-                <div className="relative aspect-[3/4] bg-[#040C24] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => onOpenPostInFeed(post.id)}
+                  className="relative aspect-[3/4] w-full text-left bg-[#040C24] overflow-hidden"
+                >
                   {post.mediaType === 'video' ? (
                     <video
                       src={post.mediaUrl}
@@ -730,8 +982,24 @@ export function ProfileView({
                     </p>
                     <p className="text-xs text-white truncate">{post.caption}</p>
                   </div>
-                </div>
-              </button>
+                </button>
+                {currentTab === 'looks' && onOpenMusicPicker && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenMusicPicker(post)}
+                    className={`w-full px-2.5 py-2 border-t text-[11px] font-medium flex items-center justify-between gap-1.5 transition-colors ${
+                      isLight
+                        ? 'border-blue-100 hover:bg-blue-50 text-blue-800'
+                        : 'border-blue-400/20 hover:bg-blue-900/40 text-sky-200'
+                    }`}
+                  >
+                    <span className="truncate">♪ {post.soundTitle}</span>
+                    <span className="text-rose-400 font-semibold shrink-0">
+                      {lang === 'en' ? 'Change' : 'Changer'}
+                    </span>
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}

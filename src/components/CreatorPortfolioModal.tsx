@@ -129,6 +129,11 @@ export function CreatorPortfolioModal({
                 </span>
               </div>
               <p className="text-xs font-medium text-rose-500 dark:text-rose-300 flex items-center gap-2 flex-wrap">
+                {profile.profileStatus && (
+                  <span className="font-semibold text-amber-500 dark:text-amber-300">
+                    {profile.profileStatus}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
                   {profile.styleSignature}

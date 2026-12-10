@@ -31,6 +31,17 @@ import afriqueTissageImg from '../assets/images/afrique_tissage_kente_atelier_17
 import bwModelisteCoutureImg from '../assets/images/bw_modeliste_couture_jour_1796740841712.jpg';
 import artCeramiqueImg from '../assets/images/art_ceramique_design_1796740442494.jpg';
 import afriqueCommerceShowroomImg from '../assets/images/afrique_business_commerce_showroom_1796805214618.jpg';
+import worldLondonBigbenImg from '../assets/images/world_london_bigben_1796897157039.jpg';
+import worldRomeColosseumImg from '../assets/images/world_rome_colosseum_1796897159074.jpg';
+import worldMilanFashionImg from '../assets/images/world_milan_fashion_1796897158801.jpg';
+import worldSydneyOperaImg from '../assets/images/world_sydney_opera_1796897159650.jpg';
+import worldSingaporeTradeImg from '../assets/images/world_singapore_trade_1796897158047.jpg';
+import worldGenevaHorologyImg from '../assets/images/world_geneva_horology_1796897157913.jpg';
+import worldRioChristRealImg from '../assets/images/world_rio_christ_real_1796901388090.jpg';
+import worldTajMahalRealImg from '../assets/images/world_taj_mahal_real_1796901388196.jpg';
+import worldMachuPicchuRealImg from '../assets/images/world_machu_picchu_real_1796901389740.jpg';
+import worldSeoulSkylineRealImg from '../assets/images/world_seoul_skyline_real_1796901388799.jpg';
+import worldCapetownMountainRealImg from '../assets/images/world_capetown_mountain_real_1796901388661.jpg';
 
 interface MediaPreset {
   label: string;
@@ -45,11 +56,13 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Paris Tour Eiffel Couture', url: worldParisCoutureImg, type: 'image' },
   ],
   'Danse & Arts Vivants': [
+    { label: 'Rio Christ & Carnaval (Brésil)', url: worldRioChristRealImg, type: 'image' },
     { label: 'Danse de l’Art (Dakar)', url: '/assets/videos/video_afrique_danse_art.mp4', type: 'video' },
     { label: 'Photo Danse Contemporaine', url: afriqueDanseImg, type: 'image' },
   ],
   'Haute Couture': [
     { label: 'Défilé Haute Couture (Vidéo)', url: '/assets/videos/video_haute_couture.mp4', type: 'video' },
+    { label: 'Milan Galleria Vittorio Emanuele II', url: worldMilanFashionImg, type: 'image' },
     { label: 'Paris Tour Eiffel Couture', url: worldParisCoutureImg, type: 'image' },
   ],
   'Tissage & Textile': [
@@ -87,14 +100,17 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Dadju · Studio Afro-Love', url: starDadjuAfroloveImg, type: 'image' },
   ],
   'Architecture & Scénographie': [
+    { label: 'Taj Mahal d’Agra (Inde)', url: worldTajMahalRealImg, type: 'image' },
     { label: 'Dubaï Burj Khalifa', url: worldDubaiArchitectureImg, type: 'image' },
     { label: 'Maquette & Bureau Abidjan', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
   ],
   'Cinéma & Vidéo Art': [
+    { label: 'Rome Colisée & Cinéma', url: worldRomeColosseumImg, type: 'image' },
     { label: 'Vidéo Portrait N&B', url: '/assets/videos/video_afrique_photo_portrait.mp4', type: 'video' },
     { label: 'Tokyo Digital Light Art', url: worldTokyoNeonArtImg, type: 'image' },
   ],
   'Joaillerie & Orfèvrerie': [
+    { label: 'Genève Haute Horlogerie', url: worldGenevaHorologyImg, type: 'image' },
     { label: 'Paris Tour Eiffel Or', url: worldParisCoutureImg, type: 'image' },
     { label: 'Showroom Or & Cuir', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
   ],
@@ -111,6 +127,7 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Showroom Commerce Dakar', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
   ],
   'Finance & Investissement': [
+    { label: 'Londres Big Ben & City Finance', url: worldLondonBigbenImg, type: 'image' },
     { label: 'Manhattan Wall Street (NY)', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Business Mondial Summit', url: worldBusinessTycoonImg, type: 'image' },
   ],
@@ -123,6 +140,7 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Maquette Immo Abidjan', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
   ],
   'Agroalimentaire & Agriculture': [
+    { label: 'Terrasses du Machu Picchu (Pérou)', url: worldMachuPicchuRealImg, type: 'image' },
     { label: 'Commerce & Produits', url: '/assets/videos/video_afrique_business_commerce.mp4', type: 'video' },
     { label: 'Photo Showroom Dakar', url: afriqueCommerceShowroomImg, type: 'image' },
   ],
@@ -131,12 +149,16 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Studio Création & Pub', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
   ],
   'Industrie & Logistique': [
+    { label: 'Singapour Port & Commerce', url: worldSingaporeTradeImg, type: 'image' },
     { label: 'New York Global Trade', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Bureau Projets & Plans', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
   ],
   'Tourisme & Hôtellerie': [
+    { label: 'Machu Picchu (Pérou UNESCO)', url: worldMachuPicchuRealImg, type: 'image' },
+    { label: 'Taj Mahal (Agra Inde)', url: worldTajMahalRealImg, type: 'image' },
+    { label: 'Rio Christ Rédempteur (Brésil)', url: worldRioChristRealImg, type: 'image' },
+    { label: 'Opéra de Sydney (Australie)', url: worldSydneyOperaImg, type: 'image' },
     { label: 'Pyramides de Gizeh (Égypte)', url: worldGizaPyramidsImg, type: 'image' },
-    { label: 'Dubaï Skyline Luxe', url: worldDubaiArchitectureImg, type: 'image' },
   ],
   'Santé & Bien-être': [
     { label: 'Équipe Innovation', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
@@ -147,14 +169,17 @@ const DOMAIN_VIDEO_PRESETS: Record<FashionCategory, MediaPreset[]> = {
     { label: 'Atelier Formation', url: '/assets/videos/video_afrique_business_tech.mp4', type: 'video' },
   ],
   'Énergie & Environnement': [
+    { label: 'Le Cap Table Mountain (Hydrogène Vert)', url: worldCapetownMountainRealImg, type: 'image' },
     { label: 'Dubaï Architecture Future', url: worldDubaiArchitectureImg, type: 'image' },
     { label: 'Éco-Construction', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
   ],
   'Médias & Communication': [
+    { label: 'Séoul Skyline & Culture Mondiale', url: worldSeoulSkylineRealImg, type: 'image' },
     { label: 'Manhattan Skyline (NY)', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Portrait Studio N&B', url: '/assets/videos/video_afrique_photo_portrait.mp4', type: 'video' },
   ],
   'Conseil & Management': [
+    { label: 'Londres Big Ben Advisory', url: worldLondonBigbenImg, type: 'image' },
     { label: 'New York Corporate', url: worldNewYorkFinanceImg, type: 'image' },
     { label: 'Direction & Projets', url: '/assets/videos/video_afrique_business_architecture.mp4', type: 'video' },
   ],

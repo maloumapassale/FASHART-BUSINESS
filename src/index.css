@@ -3,7 +3,8 @@
 
 @layer base {
   :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+    --font-fashart: 'Great Vibes', 'Alex Brush', 'Cormorant Garamond', cursive;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
@@ -29,6 +30,11 @@
 
 .font-editorial {
   font-family: var(--font-display);
+}
+
+.font-fashart {
+  font-family: var(--font-fashart);
+  letter-spacing: 0.015em;
 }
 
 .font-mono-tabular {
@@ -121,114 +127,183 @@
   animation-play-state: paused;
 }
 
-@keyframes powerCameraPush {
+@keyframes whitesandAdvanceIntoFire {
   0% {
-    transform: scale(1);
+    transform: scale(1) translateZ(0);
     opacity: 1;
-    filter: brightness(1);
+    filter: brightness(1) blur(0px);
+  }
+  45% {
+    transform: scale(1.42) translateZ(0);
+    opacity: 1;
+    filter: brightness(1.24) blur(0.4px);
+  }
+  80% {
+    transform: scale(2.55) translateZ(0);
+    opacity: 0.72;
+    filter: brightness(1.8) blur(2.5px);
   }
   100% {
-    transform: scale(1.09);
-    opacity: 0.25;
-    filter: brightness(0.65);
+    transform: scale(3.9) translateZ(0);
+    opacity: 0;
+    filter: brightness(2.5) blur(8px);
   }
 }
 
-@keyframes powerHorizonSweep {
+@keyframes sparkStarBurst {
   0% {
-    transform: translate(-50%, -50%) scaleX(0);
+    transform: translate(-50%, -50%) scale(0.08) rotate(0deg);
+    opacity: 0.3;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(12deg);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-50%, -50%) scale(2.8) rotate(22deg);
+    opacity: 0.98;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(5.2) rotate(32deg);
+    opacity: 1;
+  }
+}
+
+@keyframes sparkStarBurstReverse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.05) rotate(45deg);
     opacity: 0.2;
   }
   45% {
-    transform: translate(-50%, -50%) scaleX(1);
+    transform: translate(-50%, -50%) scale(1.05) rotate(32deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.4) rotate(18deg);
+    opacity: 0.98;
+  }
+}
+
+@keyframes sparkFlashNeedleX {
+  0% {
+    transform: translate(-50%, -50%) scaleX(0.08) scaleY(0.4);
+    opacity: 0.2;
+  }
+  48% {
+    transform: translate(-50%, -50%) scaleX(1.35) scaleY(1.1);
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -50%) scaleX(1.06);
-    opacity: 0.85;
+    transform: translate(-50%, -50%) scaleX(2.4) scaleY(2.2);
+    opacity: 0.95;
   }
 }
 
-@keyframes powerGateCloseLeft {
+@keyframes sparkStreakFly {
   0% {
-    transform: translateX(-100%);
+    transform: translate(-50%, -50%) rotate(var(--ang, 0deg)) translateX(0px) scaleX(0.25);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
   }
   100% {
-    transform: translateX(0%);
+    transform: translate(-50%, -50%) rotate(var(--ang, 0deg)) translateX(62vmax) scaleX(1.8);
+    opacity: 0;
   }
 }
 
-@keyframes powerGateCloseRight {
+@keyframes sparkFlashVeil {
   0% {
-    transform: translateX(100%);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.55;
   }
   100% {
-    transform: translateX(0%);
+    opacity: 1;
   }
 }
 
-@keyframes powerGateOpenLeft {
+@keyframes whitesandVeilFade {
   0% {
-    transform: translateX(0%);
+    opacity: 1;
+    transform: scale(1);
   }
-  100% {
-    transform: translateX(-102%);
-  }
-}
-
-@keyframes powerGateOpenRight {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(102%);
-  }
-}
-
-@keyframes powerPageSettle {
-  0% {
-    transform: scale(1.03);
+  45% {
     opacity: 0.65;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes whitesandEmerge {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.35;
+    filter: brightness(1.45) blur(4px);
   }
   100% {
     transform: scale(1);
     opacity: 1;
-  }
-}
-
-@keyframes magicStarFlare {
-  0%,
-  100% {
-    opacity: 0.72;
-    transform: scale(0.92) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12) rotate(6deg);
+    filter: brightness(1) blur(0px);
   }
 }
 
 @keyframes powerLightBreathe {
   0%,
   100% {
-    opacity: 0.86;
-    transform: scale(0.98);
+    opacity: 0.88;
+    transform: scale(0.985);
   }
   50% {
     opacity: 1;
-    transform: scale(1.03);
+    transform: scale(1.035);
   }
 }
 
 @keyframes cosmicBeamPulse {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.45;
     transform: translateX(-50%) scaleX(0.96);
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.76;
     transform: translateX(-50%) scaleX(1.04);
+  }
+}
+
+@keyframes globeVibrantFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    filter: saturate(1.15) brightness(1.02);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.035);
+    filter: saturate(1.32) brightness(1.12);
+  }
+}
+
+@keyframes orbitSpinCw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitSpinCcw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
   }
 }
 
@@ -244,46 +319,63 @@
   animation: sparkleTwinkle 2.6s ease-in-out infinite;
 }
 
-.animate-magic-star-flare {
-  animation: magicStarFlare 2.8s ease-in-out infinite;
-}
-
 .animate-magic-star-halo {
   animation: powerLightBreathe 3.8s ease-in-out infinite;
 }
 
 .animate-cosmic-beam {
-  animation: cosmicBeamPulse 4.2s ease-in-out infinite;
+  animation: cosmicBeamPulse 4.6s ease-in-out infinite;
 }
 
-.animate-power-push {
+.animate-globe-alive {
+  animation: globeVibrantFloat 5.2s ease-in-out infinite;
+}
+
+.animate-orbit-cw {
+  animation: orbitSpinCw 14s linear infinite;
+}
+
+.animate-orbit-ccw {
+  animation: orbitSpinCcw 19s linear infinite;
+}
+
+.animate-whitesand-suction {
+  transform-origin: 50% 56%;
+  animation: whitesandAdvanceIntoFire 0.9s cubic-bezier(0.4, 0.02, 0.25, 1) forwards;
+}
+
+.animate-spark-star-main {
+  clip-path: polygon(50% 0%, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0% 50%, 46% 46%);
+  animation: sparkStarBurst 0.9s cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+.animate-spark-star-sub {
+  clip-path: polygon(50% 0%, 53% 47%, 100% 50%, 53% 53%, 50% 100%, 47% 53%, 0% 50%, 47% 47%);
+  animation: sparkStarBurstReverse 0.9s cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+.animate-spark-needle-x {
+  clip-path: polygon(0% 50%, 48% 35%, 50% 0%, 52% 35%, 100% 50%, 52% 65%, 50% 100%, 48% 65%);
+  animation: sparkFlashNeedleX 0.88s cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+.animate-spark-streak {
+  clip-path: polygon(0% 50%, 72% 18%, 100% 50%, 72% 82%);
+  animation: sparkStreakFly 0.86s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.animate-spark-flash-veil {
+  animation: sparkFlashVeil 0.88s ease-in forwards;
+}
+
+.animate-whitesand-veil-fade {
   transform-origin: center center;
-  animation: powerCameraPush 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: whitesandVeilFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-power-horizon {
-  animation: powerHorizonSweep 0.76s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-gate-close-left {
-  animation: powerGateCloseLeft 0.72s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-}
-
-.animate-gate-close-right {
-  animation: powerGateCloseRight 0.72s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-}
-
-.animate-gate-open-left {
-  animation: powerGateOpenLeft 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-gate-open-right {
-  animation: powerGateOpenRight 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-power-settle {
+.animate-whitesand-emerge {
   transform-origin: center center;
-  animation: powerPageSettle 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: whitesandEmerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,16 +384,19 @@
   .animate-aurora-one,
   .animate-aurora-two,
   .animate-sparkle,
-  .animate-magic-star-flare,
   .animate-magic-star-halo,
   .animate-cosmic-beam,
-  .animate-power-push,
-  .animate-power-horizon,
-  .animate-gate-close-left,
-  .animate-gate-close-right,
-  .animate-gate-open-left,
-  .animate-gate-open-right,
-  .animate-power-settle {
+  .animate-globe-alive,
+  .animate-orbit-cw,
+  .animate-orbit-ccw,
+  .animate-whitesand-suction,
+  .animate-spark-star-main,
+  .animate-spark-star-sub,
+  .animate-spark-needle-x,
+  .animate-spark-streak,
+  .animate-spark-flash-veil,
+  .animate-whitesand-veil-fade,
+  .animate-whitesand-emerge {
     animation: none !important;
   }
 }

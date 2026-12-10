@@ -54,13 +54,23 @@ export const FASHION_CITIES = [
   'Lagos',
   'Accra',
   'Johannesburg',
+  'Le Cap',
   'Nairobi',
   'Casablanca',
   'Paris',
   'Londres',
+  'Milan',
+  'Rome',
+  'Genève',
   'New York',
+  'Rio de Janeiro',
+  'Cusco',
   'Dubaï',
+  'Agra',
+  'Singapour',
+  'Séoul',
   'Tokyo',
+  'Sydney',
   'Le Caire',
 ] as const;
 
@@ -79,6 +89,7 @@ export const FIELD_LIMITS = {
   displayNameMax: 60,
   bioMax: 240,
   styleSignatureMax: 60,
+  profileStatusMax: 40,
   seasonMax: 40,
   cityMax: 40,
   soundTitleMax: 80,
@@ -91,6 +102,15 @@ export const FIELD_LIMITS = {
   tagMaxLen: 32,
   idPattern: /^[a-zA-Z0-9_-]+$/,
 } as const;
+
+export const CREATOR_PROFILE_STATUSES = [
+  { id: 'Étudiant(e)', labelFr: 'Étudiant(e)', labelEn: 'Student' },
+  { id: 'Créateur Indépendant', labelFr: 'Créateur Indépendant', labelEn: 'Independent Creator' },
+  { id: 'Artiste', labelFr: 'Artiste', labelEn: 'Artist' },
+  { id: 'Entrepreneur / Marque', labelFr: 'Entrepreneur / Marque', labelEn: 'Entrepreneur / Brand' },
+  { id: 'Formateur / Enseignant', labelFr: 'Formateur / Enseignant', labelEn: 'Educator / Mentor' },
+  { id: 'Collectif / Association', labelFr: 'Collectif / Association', labelEn: 'Collective / Association' },
+] as const;
 
 export interface OutfitPiece {
   brand: string;
@@ -140,6 +160,9 @@ export interface PublicCreatorProfile {
   displayName: string;
   bio: string;
   styleSignature: string;
+  profileStatus?: string;
+  preferredMusicUrl?: string;
+  preferredMusicTitle?: string;
   isPublic: true;
   followersCount: number;
   followingCount: number;
