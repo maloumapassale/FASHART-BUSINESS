@@ -357,7 +357,7 @@ export function ExploreGridView({
                       }`}
                     />
                   ) : (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={post.mediaUrl}
                       alt={post.caption}
                       referrerPolicy="no-referrer"

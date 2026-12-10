@@ -145,7 +145,7 @@ export function StylistChatPanel({
                 className="w-8 h-10 rounded-md object-cover border border-blue-400/35 shrink-0"
               />
             ) : (
-              <img
+              <img loading="lazy" decoding="async"
                 src={activeLook.mediaUrl}
                 alt={activeLook.category}
                 referrerPolicy="no-referrer"

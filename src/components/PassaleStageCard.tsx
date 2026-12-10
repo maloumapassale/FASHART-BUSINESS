@@ -213,7 +213,7 @@ export function PassaleStageCard({
             className={`w-full h-full object-cover ${monochromeMode ? 'grayscale contrast-110' : ''}`}
           />
         ) : !imageError ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={post.mediaUrl}
             alt={`${post.category} — ${post.caption}`}
             referrerPolicy="no-referrer"
@@ -487,6 +487,8 @@ export function PassaleStageCard({
               <div className="w-8 h-8 rounded-full overflow-hidden border border-amber-300/70 bg-[#071436] shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-[0_0_10px_rgba(251,191,36,0.35)]">
                 {post.mediaType === 'image' && !imageError && !avatarError ? (
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={post.mediaUrl}
                     alt={post.authorName}
                     onError={() => setAvatarError(true)}

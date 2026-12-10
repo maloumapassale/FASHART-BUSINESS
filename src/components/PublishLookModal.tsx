@@ -491,7 +491,7 @@ export function PublishLookModal({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={mediaUrl}
                     alt="Aperçu"
                     referrerPolicy="no-referrer"

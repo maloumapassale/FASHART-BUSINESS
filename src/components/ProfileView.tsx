@@ -962,7 +962,7 @@ export function ProfileView({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={post.mediaUrl}
                       alt={post.caption}
                       referrerPolicy="no-referrer"

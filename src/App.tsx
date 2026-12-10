@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   ArrowLeft,
@@ -57,20 +57,64 @@ import {
 import { AppLang, AppTheme, AUDIO_PRESETS, getCategoryLabel, UI_COPY } from './i18n/translations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PassaleStageCard } from './components/PassaleStageCard';
-import { ContextDrawerPanel } from './components/ContextDrawerPanel';
-import { ExploreGridView } from './components/ExploreGridView';
-import { LocalCreatorProfile, ProfileView, WorkspaceMediaItem } from './components/ProfileView';
-import { PublishLookModal } from './components/PublishLookModal';
-import { StylistChatPanel, StylistMessage } from './components/StylistChatPanel';
+import type { StylistMessage } from './components/StylistChatPanel';
+import type { LocalCreatorProfile, WorkspaceMediaItem } from './components/ProfileView';
 import { WelcomeChoiceOverlay } from './components/WelcomeChoiceOverlay';
-import { DomainsDirectoryModal } from './components/DomainsDirectoryModal';
-import { CreatorPortfolioModal } from './components/CreatorPortfolioModal';
+
+// Code-splitting : ces écrans/modales sont chargés à la demande pour alléger le premier chargement.
+const ContextDrawerPanel = lazy(() =>
+  import('./components/ContextDrawerPanel').then((m) => ({ default: m.ContextDrawerPanel })),
+);
+const ExploreGridView = lazy(() =>
+  import('./components/ExploreGridView').then((m) => ({ default: m.ExploreGridView })),
+);
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView })),
+);
+const PublishLookModal = lazy(() =>
+  import('./components/PublishLookModal').then((m) => ({ default: m.PublishLookModal })),
+);
+const StylistChatPanel = lazy(() =>
+  import('./components/StylistChatPanel').then((m) => ({ default: m.StylistChatPanel })),
+);
+const DomainsDirectoryModal = lazy(() =>
+  import('./components/DomainsDirectoryModal').then((m) => ({ default: m.DomainsDirectoryModal })),
+);
+const CreatorPortfolioModal = lazy(() =>
+  import('./components/CreatorPortfolioModal').then((m) => ({ default: m.CreatorPortfolioModal })),
+);
 import { TOTAL_ART_SPECIALTIES, TOTAL_BUSINESS_SPECIALTIES } from './data/domainsDirectory';
 
 const LOCAL_STORAGE_KEY = 'fashart_business_state_v1';
 const ENTRY_CHOICE_KEY = 'fashart_business_entry_v1';
 const LANG_STORAGE_KEY = 'fashart_lang_v1';
 const THEME_STORAGE_KEY = 'fashart_theme_v1';
+
+const SEO_COPY = {
+  fr: {
+    title: 'FASHART BUSINESS — Arts d’Afrique & Business Mondial',
+    description:
+      'FASHART BUSINESS : plateforme Passale pour les créateurs et entrepreneurs — mode, danse, peinture, sculpture, commerce, finance, tech et export dans le monde entier.',
+  },
+  en: {
+    title: 'FASHART BUSINESS — African Arts & Global Business',
+    description:
+      'FASHART BUSINESS: the Passale platform for creators and entrepreneurs — fashion, dance, painting, sculpture, commerce, finance, tech and export worldwide.',
+  },
+} as const;
+
+function PageLoader() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex-1 flex items-center justify-center py-16 text-sm opacity-70"
+    >
+      <span className="inline-block w-5 h-5 mr-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
+      Loading…
+    </div>
+  );
+}
 
 interface EntryChoiceState {
   mode: 'visitor' | 'workspace';
@@ -94,12 +138,24 @@ function loadEntryChoice(): EntryChoiceState | null {
   }
 }
 
+function detectBrowserLang(): AppLang {
+  // Marché international : français pour les navigateurs francophones, anglais pour tous les autres.
+  try {
+    const nav = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
+    return nav.startsWith('fr') ? 'fr' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
 function loadLang(): AppLang {
   try {
-    return localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'fr';
+    const stored = localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === 'en' || stored === 'fr') return stored;
   } catch {
-    return 'fr';
+    // Ignore storage errors
   }
+  return detectBrowserLang();
 }
 
 function loadTheme(): AppTheme {
@@ -255,6 +311,13 @@ function FashartBusinessApp() {
     } catch {
       // Ignore storage errors
     }
+    // Accessibilité + SEO : <html lang>, titre et description suivent la langue choisie.
+    document.documentElement.lang = lang;
+    const seo = SEO_COPY[lang];
+    document.title = seo.title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', seo.description);
   }, [lang]);
 
   const workspaceContext = useMemo(() => {
@@ -1393,7 +1456,8 @@ function FashartBusinessApp() {
               </button>
             </div>
             <div className="flex-1 min-h-0 flex flex-col">
-              <StylistChatPanel
+              <Suspense fallback={<PageLoader />}>
+<StylistChatPanel
                 activeLook={activePost}
                 workspaceContext={workspaceContext}
                 messages={stylistMessages}
@@ -1401,11 +1465,13 @@ function FashartBusinessApp() {
                 lang={lang}
                 theme={theme}
               />
+</Suspense>
             </div>
           </div>
         ) : nav === 'explore' ? (
           <div className="flex-1 min-h-0 flex flex-col pb-12">
-            <ExploreGridView
+            <Suspense fallback={<PageLoader />}>
+<ExploreGridView
               posts={allPosts}
               selectedUniverse={selectedUniverse}
               selectedCategory={selectedCategory}
@@ -1425,10 +1491,12 @@ function FashartBusinessApp() {
               onOpenDirectory={() => setDirectoryOpen(true)}
               onOpenCreatorPortfolio={(authorId) => setPortfolioAuthorId(authorId)}
             />
+</Suspense>
           </div>
         ) : (
           <div className="flex-1 min-h-0 flex flex-col pb-12">
-            <ProfileView
+            <Suspense fallback={<PageLoader />}>
+<ProfileView
               mode="profile"
               isSignedIn={Boolean(user)}
               userProfile={userProfile}
@@ -1530,6 +1598,7 @@ function FashartBusinessApp() {
                 setMusicPickerPost(targetPost);
               }}
             />
+</Suspense>
           </div>
         )}
       </main>
@@ -1649,7 +1718,8 @@ function FashartBusinessApp() {
       </nav>
 
       {/* Slide-Over Details, Comments & FASHART IA Drawer (Root-level so never blocked by <nav>) */}
-      <ContextDrawerPanel
+      <Suspense fallback={null}>
+<ContextDrawerPanel
         post={activePost}
         creatorProfile={activeCreatorProfile}
         activeTab={drawerTab}
@@ -1672,6 +1742,7 @@ function FashartBusinessApp() {
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
       />
+</Suspense>
 
       {/* Luxury Styled Share & WhatsApp Pro Modal */}
       {shareModalPost && (
@@ -1722,7 +1793,7 @@ function FashartBusinessApp() {
             >
               <div className="w-12 h-14 rounded-xl overflow-hidden bg-black shrink-0 border border-amber-300/40">
                 {shareModalPost.mediaType === 'image' ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={shareModalPost.mediaUrl}
                     alt={shareModalPost.authorName}
                     className="w-full h-full object-cover"
@@ -1809,7 +1880,8 @@ function FashartBusinessApp() {
       )}
 
       {/* Publish Photo / Video + Custom Music Modal (Accessible directly for all creators) */}
-      <PublishLookModal
+      <Suspense fallback={null}>
+<PublishLookModal
         isOpen={publishOpen}
         authorId={user?.uid || 'local_creator'}
         authorName={
@@ -1831,6 +1903,7 @@ function FashartBusinessApp() {
         }}
         onPublish={handlePublish}
       />
+</Suspense>
 
       {/* Live Music Studio Picker Modal for Any Post */}
       {musicPickerPost && (
@@ -2126,7 +2199,8 @@ function FashartBusinessApp() {
       />
 
       {/* World Directory Modal (All 14 Art Families / 248 Specialties & 14 Global Business Families) */}
-      <DomainsDirectoryModal
+      <Suspense fallback={null}>
+<DomainsDirectoryModal
         isOpen={directoryOpen}
         lang={lang}
         theme={theme}
@@ -2140,8 +2214,10 @@ function FashartBusinessApp() {
           showToast(specialty);
         }}
       />
+</Suspense>
 
       {/* Creator Portfolio Modal (Browse all works of a chosen creator) */}
+      <Suspense fallback={null}>
       <CreatorPortfolioModal
         authorId={portfolioAuthorId}
         allPosts={allPosts}
@@ -2153,6 +2229,7 @@ function FashartBusinessApp() {
         onToggleFollow={handleToggleFollow}
         onOpenPostInFeed={handleOpenPostInPassale}
       />
+      </Suspense>
 
       {/* Scroll-Triggered Account Creation Invitation (After 2–3 Scrolls When Unsigned) */}
       {scrollAccountPromptOpen && !user && !showWelcomeModal && nav === 'passale' && (

@@ -1,6 +1,7 @@
 import 'dotenv/config';
+import compression from 'compression';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -57,17 +58,99 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
+
+/** Limiteur de débit simple en mémoire (par IP) — protège l'IA et l'upload contre les abus. */
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  setInterval(() => {
+    const now = Date.now();
+    for (const [key, v] of hits) if (v.resetAt <= now) hits.delete(key);
+  }, windowMs).unref();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    const key = req.ip || 'unknown';
+    const entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+    entry.count += 1;
+    if (entry.count > maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+      res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    next();
+  };
+}
+
+/** Vérifie que le contenu du fichier correspond bien au type annoncé (signature binaire). */
+function matchesMagicBytes(buf: Buffer, contentType: string): boolean {
+  const startsWith = (...bytes: number[]) => bytes.every((b, i) => buf[i] === b);
+  const ascii = (offset: number, text: string) => buf.subarray(offset, offset + text.length).toString('latin1') === text;
+  switch (contentType) {
+    case 'image/jpeg':
+      return startsWith(0xff, 0xd8, 0xff);
+    case 'image/png':
+      return startsWith(0x89, 0x50, 0x4e, 0x47);
+    case 'image/webp':
+      return ascii(0, 'RIFF') && ascii(8, 'WEBP');
+    case 'video/mp4':
+    case 'video/quicktime':
+    case 'audio/mp4':
+      return ascii(4, 'ftyp');
+    case 'video/webm':
+    case 'audio/webm':
+      return startsWith(0x1a, 0x45, 0xdf, 0xa3);
+    case 'audio/mpeg':
+    case 'audio/mp3':
+      return ascii(0, 'ID3') || (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0);
+    case 'audio/wav':
+    case 'audio/x-wav':
+      return ascii(0, 'RIFF') && ascii(8, 'WAVE');
+    case 'audio/ogg':
+      return ascii(0, 'OggS');
+    case 'audio/aac':
+      return (buf[0] === 0xff && (buf[1] & 0xf0) === 0xf0) || ascii(0, 'ID3');
+    default:
+      return false;
+  }
+}
+
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production';
 
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(compression());
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), payment=()');
+    if (isProd) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  const aiLimiter = createRateLimiter(20, 60_000);
+  const uploadLimiter = createRateLimiter(15, 60_000);
+
+  app.get('/healthz', (_req: Request, res: Response) => {
+    res.json({ status: 'ok' });
+  });
+
   const uploadsDir = path.resolve(__dirname, 'public/uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
-  app.use('/uploads', express.static(uploadsDir));
+  app.use('/uploads', express.static(uploadsDir, { maxAge: '7d', immutable: true }));
 
   app.post(
     '/api/media/upload',
+    uploadLimiter,
     express.raw({
       type: [
         'video/mp4',
@@ -94,7 +177,12 @@ async function startServer() {
           .trim()
           .toLowerCase();
         const ext = ALLOWED_MEDIA_EXT[contentType];
-        if (!ext || !Buffer.isBuffer(req.body) || req.body.length === 0) {
+        if (
+          !ext ||
+          !Buffer.isBuffer(req.body) ||
+          req.body.length === 0 ||
+          !matchesMagicBytes(req.body, contentType)
+        ) {
           res.status(400).json({
             error:
               'Format non pris en charge. Utilisez MP4, WebM, MOV, JPG, PNG, WebP ou MP3/WAV/M4A (max 25 Mo).',
@@ -104,7 +192,7 @@ async function startServer() {
 
         const filename = `media_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
         const filePath = path.join(uploadsDir, filename);
-        fs.writeFileSync(filePath, req.body);
+        fs.writeFileSync(filePath, req.body, { mode: 0o644 });
 
         const mediaType = contentType.startsWith('audio/')
           ? 'audio'
@@ -125,7 +213,7 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
 
-  app.post('/api/stylist/chat', async (req: Request, res: Response) => {
+  app.post('/api/stylist/chat', aiLimiter, async (req: Request, res: Response) => {
     try {
       const body = req.body as {
         messages?: ChatMessageInput[];
@@ -174,7 +262,7 @@ Strict rules:
 
       const ai = getGeminiClient();
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
         contents: cleanMessages,
         config: {
           systemInstruction,
@@ -191,7 +279,12 @@ Strict rules:
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erreur serveur IA.';
       console.error('FASHART IA error:', message);
-      res.status(500).json({ error: message });
+      res.status(500).json({
+        error:
+          (req.body as { lang?: string } | undefined)?.lang === 'en'
+            ? 'The AI assistant is temporarily unavailable. Please try again.'
+            : 'L’assistant IA est momentanément indisponible. Réessayez dans un instant.',
+      });
     }
   });
 
@@ -204,7 +297,11 @@ Strict rules:
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), { maxAge: '1y', immutable: true }),
+    );
+    app.use(express.static(distDir, { maxAge: '1h' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
