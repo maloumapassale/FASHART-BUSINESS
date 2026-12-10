@@ -1101,14 +1101,17 @@ function FashartBusinessApp() {
       {/* Main Content Stage */}
       <main
         className={`relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden ${
-          justEntered ? 'animate-magic-arrive' : ''
+          justEntered ? 'animate-power-settle' : ''
         }`}
       >
         {justEntered && (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-50 animate-cosmic-veil bg-[radial-gradient(circle_at_center,_rgba(255,251,235,0.92)_0%,_rgba(251,191,36,0.45)_32%,_rgba(59,130,246,0.28)_64%,_rgba(2,6,23,0.72)_100%)]"
-          />
+            className="pointer-events-none fixed inset-0 z-50 overflow-hidden flex"
+          >
+            <div className="animate-gate-open-left w-1/2 h-full bg-gradient-to-r from-black via-[#060609] to-[#0b0a0e] border-r border-amber-400/65 shadow-[12px_0_45px_rgba(0,0,0,0.95)]" />
+            <div className="animate-gate-open-right w-1/2 h-full bg-gradient-to-l from-black via-[#060609] to-[#0b0a0e] border-l border-amber-400/65 shadow-[-12px_0_45px_rgba(0,0,0,0.95)]" />
+          </div>
         )}
         {nav === 'passale' ? (
           <div className="flex-1 min-h-0 flex flex-col">
@@ -1949,7 +1952,7 @@ function FashartBusinessApp() {
           setSelectedCategory('Toutes');
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 920);
+          window.setTimeout(() => setJustEntered(false), 820);
           showToast(
             lang === 'en'
               ? 'Welcome to FASHART BUSINESS'
@@ -2006,7 +2009,7 @@ function FashartBusinessApp() {
           }
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 920);
+          window.setTimeout(() => setJustEntered(false), 820);
           showToast(
             lang === 'en'
               ? `${displayField} workspace ready`
