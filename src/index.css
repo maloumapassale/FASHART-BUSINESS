@@ -127,57 +127,77 @@
     opacity: 1;
     filter: brightness(1);
   }
-  55% {
-    transform: scale(1.28);
-    opacity: 1;
-    filter: brightness(1.22);
+  45% {
+    transform: scale(1.22);
+    opacity: 0.96;
+    filter: brightness(1.32);
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(3.1);
     opacity: 0;
-    filter: brightness(1.65);
+    filter: brightness(1.9);
   }
 }
 
 @keyframes magicPortalRing {
   0% {
-    transform: translate(-50%, -50%) scale(0.08) rotate(0deg);
+    transform: translate(-50%, -50%) scale(0.06) rotate(0deg);
     opacity: 0;
   }
-  25% {
+  20% {
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.8) rotate(90deg);
+    transform: translate(-50%, -50%) scale(3.4) rotate(135deg);
     opacity: 0;
   }
 }
 
 @keyframes magicFlashBloom {
   0% {
-    transform: translate(-50%, -50%) scale(0.1);
+    transform: translate(-50%, -50%) scale(0.12);
     opacity: 0;
   }
-  45% {
-    transform: translate(-50%, -50%) scale(1.2);
-    opacity: 0.95;
+  40% {
+    transform: translate(-50%, -50%) scale(1.35);
+    opacity: 0.96;
+  }
+  75% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0.85;
   }
   100% {
-    transform: translate(-50%, -50%) scale(3.2);
+    transform: translate(-50%, -50%) scale(4.2);
     opacity: 0;
   }
 }
 
 @keyframes magicPageArrive {
   0% {
-    transform: scale(0.91);
-    opacity: 0.25;
-    filter: brightness(1.3);
+    transform: scale(0.86);
+    opacity: 0.15;
+    filter: brightness(1.45) blur(4px);
+  }
+  55% {
+    transform: scale(1.015);
+    opacity: 0.95;
+    filter: brightness(1.08) blur(0px);
   }
   100% {
     transform: scale(1);
     opacity: 1;
-    filter: brightness(1);
+    filter: brightness(1) blur(0px);
+  }
+}
+
+@keyframes cosmicVeilFade {
+  0% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 
@@ -205,6 +225,18 @@
   }
 }
 
+@keyframes cosmicBeamPulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translateX(-50%) scaleX(0.94);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
 .animate-aurora-one {
   animation: auroraDriftOne 18s ease-in-out infinite;
 }
@@ -225,26 +257,34 @@
   animation: magicStarHalo 2.4s ease-in-out infinite;
 }
 
+.animate-cosmic-beam {
+  animation: cosmicBeamPulse 3.6s ease-in-out infinite;
+}
+
 .animate-magic-travel {
   transform-origin: center center;
-  animation: magicTravelZoom 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: magicTravelZoom 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-magic-ring {
-  animation: magicPortalRing 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: magicPortalRing 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-magic-ring-delay {
-  animation: magicPortalRing 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+  animation: magicPortalRing 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
 }
 
 .animate-magic-flash {
-  animation: magicFlashBloom 0.78s ease-out forwards;
+  animation: magicFlashBloom 1.12s ease-out forwards;
 }
 
 .animate-magic-arrive {
   transform-origin: center center;
-  animation: magicPageArrive 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: magicPageArrive 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cosmic-veil {
+  animation: cosmicVeilFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -255,11 +295,13 @@
   .animate-sparkle,
   .animate-magic-star-flare,
   .animate-magic-star-halo,
+  .animate-cosmic-beam,
   .animate-magic-travel,
   .animate-magic-ring,
   .animate-magic-ring-delay,
   .animate-magic-flash,
-  .animate-magic-arrive {
+  .animate-magic-arrive,
+  .animate-cosmic-veil {
     animation: none !important;
   }
 }

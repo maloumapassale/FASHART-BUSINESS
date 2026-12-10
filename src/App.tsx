@@ -1104,6 +1104,12 @@ function FashartBusinessApp() {
           justEntered ? 'animate-magic-arrive' : ''
         }`}
       >
+        {justEntered && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-50 animate-cosmic-veil bg-[radial-gradient(circle_at_center,_rgba(255,251,235,0.92)_0%,_rgba(251,191,36,0.45)_32%,_rgba(59,130,246,0.28)_64%,_rgba(2,6,23,0.72)_100%)]"
+          />
+        )}
         {nav === 'passale' ? (
           <div className="flex-1 min-h-0 flex flex-col">
             {/* Ultra-Slim 1-Line Minimal Chips Strip */}
@@ -1943,7 +1949,7 @@ function FashartBusinessApp() {
           setSelectedCategory('Toutes');
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 600);
+          window.setTimeout(() => setJustEntered(false), 920);
           showToast(
             lang === 'en'
               ? 'Welcome to FASHART BUSINESS'
@@ -2000,7 +2006,7 @@ function FashartBusinessApp() {
           }
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 600);
+          window.setTimeout(() => setJustEntered(false), 920);
           showToast(
             lang === 'en'
               ? `${displayField} workspace ready`
