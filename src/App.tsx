@@ -34,6 +34,7 @@ import {
   fetchPostComments,
   fetchPublicPosts,
   fetchUserInteractions,
+  subscribePostComments,
   toggleBookmarkPost,
   toggleFollowCreator,
   toggleLikePost,
@@ -58,11 +59,12 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PassaleStageCard } from './components/PassaleStageCard';
 import { ContextDrawerPanel } from './components/ContextDrawerPanel';
 import { ExploreGridView } from './components/ExploreGridView';
-import { ProfileView } from './components/ProfileView';
+import { ProfileView, WorkspaceMediaItem } from './components/ProfileView';
 import { PublishLookModal } from './components/PublishLookModal';
 import { StylistChatPanel, StylistMessage } from './components/StylistChatPanel';
 import { WelcomeChoiceOverlay } from './components/WelcomeChoiceOverlay';
 import { DomainsDirectoryModal } from './components/DomainsDirectoryModal';
+import { CreatorPortfolioModal } from './components/CreatorPortfolioModal';
 import { TOTAL_ART_SPECIALTIES, TOTAL_BUSINESS_SPECIALTIES } from './data/domainsDirectory';
 
 const LOCAL_STORAGE_KEY = 'fashart_business_state_v1';
@@ -114,6 +116,7 @@ interface LocalCuratedState {
   curatedComments: Record<string, FashionComment[]>;
   localPosts: FashionPost[];
   musicOverrides: Record<string, { musicUrl: string; soundTitle: string }>;
+  workspaceMedia: WorkspaceMediaItem[];
 }
 
 function loadLocalState(): LocalCuratedState {
@@ -127,6 +130,7 @@ function loadLocalState(): LocalCuratedState {
         curatedComments: {},
         localPosts: [],
         musicOverrides: {},
+        workspaceMedia: [],
       };
     }
     const parsed = JSON.parse(raw) as Partial<LocalCuratedState>;
@@ -137,6 +141,7 @@ function loadLocalState(): LocalCuratedState {
       curatedComments: parsed.curatedComments || {},
       localPosts: Array.isArray(parsed.localPosts) ? parsed.localPosts : [],
       musicOverrides: parsed.musicOverrides || {},
+      workspaceMedia: Array.isArray(parsed.workspaceMedia) ? parsed.workspaceMedia : [],
     };
   } catch {
     return {
@@ -146,6 +151,7 @@ function loadLocalState(): LocalCuratedState {
       curatedComments: {},
       localPosts: [],
       musicOverrides: {},
+      workspaceMedia: [],
     };
   }
 }
@@ -176,6 +182,7 @@ function FashartBusinessApp() {
 
   const [entryChoice, setEntryChoice] = useState<EntryChoiceState | null>(() => loadEntryChoice());
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() => loadEntryChoice() === null);
+  const [welcomeInitialStep, setWelcomeInitialStep] = useState<'choice' | 'workspace-setup'>('choice');
   const [justEntered, setJustEntered] = useState(false);
 
   const [nav, setNav] = useState<NavDestination>('passale');
@@ -196,11 +203,24 @@ function FashartBusinessApp() {
   const [drawerTab, setDrawerTab] = useState<'stylist' | 'pieces' | 'comments'>('stylist');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [publishInitialMedia, setPublishInitialMedia] = useState<{
+    mediaUrl: string;
+    mediaType: 'image' | 'video';
+    soundTitle?: string;
+    musicUrl?: string;
+  } | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [portfolioAuthorId, setPortfolioAuthorId] = useState<string | null>(null);
   const [musicPickerPost, setMusicPickerPost] = useState<FashionPost | null>(null);
+  const [customMusicUrl, setCustomMusicUrl] = useState('');
+  const [customMusicTitle, setCustomMusicTitle] = useState('');
   const [shareModalPost, setShareModalPost] = useState<FashionPost | null>(null);
   const [uploadingMusicLive, setUploadingMusicLive] = useState(false);
   const liveAudioInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [scrollAccountPromptOpen, setScrollAccountPromptOpen] = useState(false);
+  const seenPostIndicesRef = useRef<Set<number>>(new Set([0]));
+  const scrollPromptDismissedRef = useRef(false);
 
   const [commentsByPostId, setCommentsByPostId] = useState<Record<string, FashionComment[]>>({});
   const [loadingComments, setLoadingComments] = useState(false);
@@ -317,7 +337,9 @@ function FashartBusinessApp() {
     const mergePost = (post: FashionPost): FashionPost => {
       const localLiked = localState.likedIds.includes(post.id);
       const localSaved = localState.bookmarkedIds.includes(post.id);
-      const extraComments = (localState.curatedComments[post.id] || []).length;
+      const liveRemoteCount = (commentsByPostId[post.id] || []).length;
+      const curatedSeedCount = (CURATED_COMMENTS[post.id] || []).length;
+      const extraLocalComments = (localState.curatedComments[post.id] || []).length;
       const musicOverride = localState.musicOverrides[post.id];
       return {
         ...post,
@@ -325,7 +347,10 @@ function FashartBusinessApp() {
         soundTitle: musicOverride?.soundTitle ?? post.soundTitle,
         likesCount: post.likesCount + (localLiked && post.isCurated ? 1 : 0),
         savesCount: post.savesCount + (localSaved && post.isCurated ? 1 : 0),
-        commentsCount: post.commentsCount + extraComments,
+        commentsCount: Math.max(
+          post.commentsCount,
+          liveRemoteCount + curatedSeedCount + extraLocalComments,
+        ),
       };
     };
 
@@ -334,7 +359,7 @@ function FashartBusinessApp() {
       ...communityPosts.map(mergePost),
       ...CURATED_LOOKS.map(mergePost),
     ];
-  }, [communityPosts, localState]);
+  }, [communityPosts, localState, commentsByPostId]);
 
   const visibleTabs = useMemo(() => {
     if (selectedUniverse === 'art') return ART_CATEGORIES;
@@ -392,26 +417,114 @@ function FashartBusinessApp() {
     setIsPaused(false);
   }, [activeIndex, selectedCategory, selectedUniverse, passaleScope, mediaFilter]);
 
+  // Live real-time shared comments subscription across ALL posts (curated & community)
   useEffect(() => {
-    if (!activePost || activePost.isCurated) return;
-    if (commentsByPostId[activePost.id]) return;
+    if (!activePost) return;
 
     let cancelled = false;
     setLoadingComments(true);
-    fetchPostComments(activePost.id)
-      .then((items) => {
-        if (!cancelled) {
-          setCommentsByPostId((prev) => ({ ...prev, [activePost.id]: items }));
-        }
-      })
-      .catch((err) => console.error(err))
-      .finally(() => {
-        if (!cancelled) setLoadingComments(false);
+
+    const unsubscribe = subscribePostComments(activePost.id, (liveComments) => {
+      if (cancelled) return;
+      setCommentsByPostId((prev) => {
+        const existing = prev[activePost.id] || [];
+        const byId = new Map<string, FashionComment>();
+        liveComments.forEach((c) => byId.set(c.id, c));
+        existing.forEach((c) => {
+          if (!byId.has(c.id)) byId.set(c.id, c);
+        });
+        return {
+          ...prev,
+          [activePost.id]: Array.from(byId.values()).sort((a, b) => b.createdAtMs - a.createdAtMs),
+        };
       });
+      setLoadingComments(false);
+    });
+
+    if (!activePost.isCurated && !activePost.id.startsWith('local_')) {
+      fetchPostComments(activePost.id, true)
+        .then((items) => {
+          if (cancelled) return;
+          setCommentsByPostId((prev) => {
+            const existing = prev[activePost.id] || [];
+            const byId = new Map<string, FashionComment>();
+            existing.forEach((c) => byId.set(c.id, c));
+            items.forEach((c) => {
+              if (!byId.has(c.id)) byId.set(c.id, c);
+            });
+            return {
+              ...prev,
+              [activePost.id]: Array.from(byId.values()).sort((a, b) => b.createdAtMs - a.createdAtMs),
+            };
+          });
+        })
+        .catch((err) => console.error(err))
+        .finally(() => {
+          if (!cancelled) setLoadingComments(false);
+        });
+    } else {
+      window.setTimeout(() => {
+        if (!cancelled) setLoadingComments(false);
+      }, 350);
+    }
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [activePost]);
+
+  // Auto-sync any pending local guest comments to global Firestore once signed in
+  useEffect(() => {
+    if (!user || !userProfile) return;
+    const pendingEntries = Object.entries(localState.curatedComments).flatMap(([postId, list]) =>
+      (list || [])
+        .filter((c) => c.id.startsWith('local_'))
+        .map((c) => ({ postId, comment: c })),
+    );
+    if (pendingEntries.length === 0) return;
+
+    let cancelled = false;
+    (async () => {
+      for (const { postId, comment } of pendingEntries) {
+        if (cancelled) return;
+        try {
+          await addFashionComment({
+            postId,
+            authorId: user.uid,
+            authorName: userProfile.displayName,
+            authorHandle: userProfile.handle,
+            text: comment.text,
+            isCommunityPost: !postId.startsWith('curated_') && !postId.startsWith('local_'),
+          });
+          setLocalState((prev) => ({
+            ...prev,
+            curatedComments: {
+              ...prev.curatedComments,
+              [postId]: (prev.curatedComments[postId] || []).filter((c) => c.id !== comment.id),
+            },
+          }));
+        } catch (err) {
+          console.error('Failed syncing offline comment:', err);
+        }
+      }
+    })();
     return () => {
       cancelled = true;
     };
-  }, [activePost, commentsByPostId]);
+  }, [user, userProfile, localState.curatedComments]);
+
+  // Scroll-triggered Account Creation Prompt after scrolling through 2–3 posts
+  useEffect(() => {
+    if (!authReady || user || showWelcomeModal || nav !== 'passale') {
+      if (user) setScrollAccountPromptOpen(false);
+      return;
+    }
+    seenPostIndicesRef.current.add(activeIndex);
+    if (seenPostIndicesRef.current.size >= 3 && !scrollPromptDismissedRef.current) {
+      setScrollAccountPromptOpen(true);
+    }
+  }, [activeIndex, authReady, user, showWelcomeModal, nav]);
 
   useEffect(() => {
     if (nav !== 'passale') return;
@@ -627,16 +740,17 @@ function FashartBusinessApp() {
   const handleSubmitComment = async (post: FashionPost, text: string) => {
     const saveLocalComment = () => {
       const comment: FashionComment = {
-        id: `local_${Date.now()}`,
+        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         postId: post.id,
         authorId: user?.uid || 'local_creator',
         authorName:
           userProfile?.displayName ||
           entryChoice?.studioName ||
-          (lang === 'en' ? 'Studio Member' : 'Créateur / Visiteur'),
-        authorHandle: userProfile?.handle || '@fashart.studio',
+          (lang === 'en' ? 'Visitor Studio' : 'Visiteur / Créateur'),
+        authorHandle: userProfile?.handle || '@fashart.visiteur',
         text,
         createdAtMs: Date.now(),
+        isLocalOnly: !user,
       };
       setLocalState((prev) => ({
         ...prev,
@@ -645,10 +759,14 @@ function FashartBusinessApp() {
           [post.id]: [comment, ...(prev.curatedComments[post.id] || [])],
         },
       }));
-      showToast(lang === 'en' ? 'Comment posted!' : 'Commentaire publié !');
+      showToast(
+        lang === 'en'
+          ? 'Comment added! Sign in with Google to share it worldwide.'
+          : 'Commentaire ajouté ! Connectez Google pour qu’il soit visible par tous.',
+      );
     };
 
-    if (post.isCurated || post.id.startsWith('local_') || !user || !userProfile) {
+    if (!user || !userProfile || post.id.startsWith('local_')) {
       saveLocalComment();
       return;
     }
@@ -660,15 +778,22 @@ function FashartBusinessApp() {
         authorName: userProfile.displayName,
         authorHandle: userProfile.handle,
         text,
+        isCommunityPost: !post.isCurated && !post.id.startsWith('local_'),
       });
-      setCommentsByPostId((prev) => ({
-        ...prev,
-        [post.id]: [created, ...(prev[post.id] || [])],
-      }));
-      setCommunityPosts((prev) =>
-        prev.map((p) => (p.id === post.id ? { ...p, commentsCount: p.commentsCount + 1 } : p)),
-      );
-      showToast(lang === 'en' ? 'Comment posted!' : 'Commentaire publié !');
+      setCommentsByPostId((prev) => {
+        const existing = prev[post.id] || [];
+        if (existing.some((c) => c.id === created.id)) return prev;
+        return {
+          ...prev,
+          [post.id]: [created, ...existing],
+        };
+      });
+      if (!post.isCurated) {
+        setCommunityPosts((prev) =>
+          prev.map((p) => (p.id === post.id ? { ...p, commentsCount: p.commentsCount + 1 } : p)),
+        );
+      }
+      showToast(lang === 'en' ? 'Comment published live!' : 'Commentaire publié en direct !');
     } catch (err) {
       console.error(err);
       saveLocalComment();
@@ -793,10 +918,13 @@ function FashartBusinessApp() {
   const activeComments: FashionComment[] = useMemo(() => {
     if (!activePost) return [];
     const localList = localState.curatedComments[activePost.id] || [];
-    if (activePost.isCurated || activePost.id.startsWith('local_')) {
-      return [...localList, ...(CURATED_COMMENTS[activePost.id] || [])];
-    }
-    return [...localList, ...(commentsByPostId[activePost.id] || [])];
+    const liveRemote = commentsByPostId[activePost.id] || [];
+    const curatedSeed = activePost.isCurated ? CURATED_COMMENTS[activePost.id] || [] : [];
+    const byId = new Map<string, FashionComment>();
+    [...localList, ...liveRemote, ...curatedSeed].forEach((c) => {
+      if (!byId.has(c.id)) byId.set(c.id, c);
+    });
+    return Array.from(byId.values()).sort((a, b) => b.createdAtMs - a.createdAtMs);
   }, [activePost, localState.curatedComments, commentsByPostId]);
 
   const activeCreatorProfile = activePost
@@ -854,7 +982,10 @@ function FashartBusinessApp() {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setShowWelcomeModal(true)}
+            onClick={() => {
+              setWelcomeInitialStep('choice');
+              setShowWelcomeModal(true);
+            }}
             className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
               isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-sky-200'
             }`}
@@ -1171,8 +1302,13 @@ function FashartBusinessApp() {
                             setDrawerTab('stylist');
                             setDrawerOpen(true);
                           }}
-                          onOpenMusicPicker={(targetPost) => setMusicPickerPost(targetPost)}
+                          onOpenMusicPicker={(targetPost) => {
+                            setCustomMusicUrl('');
+                            setCustomMusicTitle('');
+                            setMusicPickerPost(targetPost);
+                          }}
                           onOpenShare={(targetPost) => setShareModalPost(targetPost)}
+                          onOpenAuthorPortfolio={(authorId) => setPortfolioAuthorId(authorId)}
                           onDeletePost={(targetPost) => void handleDeletePost(targetPost)}
                         />
                       </div>
@@ -1266,6 +1402,7 @@ function FashartBusinessApp() {
               }}
               onOpenPostInFeed={handleOpenPostInPassale}
               onOpenDirectory={() => setDirectoryOpen(true)}
+              onOpenCreatorPortfolio={(authorId) => setPortfolioAuthorId(authorId)}
             />
           </div>
         ) : (
@@ -1277,6 +1414,7 @@ function FashartBusinessApp() {
               allPosts={allPosts}
               likedIds={likedSet}
               bookmarkedIds={bookmarkedSet}
+              workspaceMedia={localState.workspaceMedia}
               lang={lang}
               theme={theme}
               onSignIn={handleSignIn}
@@ -1288,7 +1426,36 @@ function FashartBusinessApp() {
                 showToast(lang === 'en' ? 'Profile updated' : 'Profil mis à jour');
               }}
               onOpenPostInFeed={handleOpenPostInPassale}
-              onOpenPublishModal={handleOpenPublishModal}
+              onOpenPublishModal={() => {
+                setPublishInitialMedia(null);
+                setPublishOpen(true);
+              }}
+              onImportWorkspaceMedia={(item) => {
+                setLocalState((prev) => ({
+                  ...prev,
+                  workspaceMedia: [item, ...(prev.workspaceMedia || [])],
+                }));
+                showToast(
+                  lang === 'en'
+                    ? `${item.title} imported to your workspace`
+                    : `${item.title} importé dans votre Espace de Travail`,
+                );
+              }}
+              onRemoveWorkspaceMedia={(id) => {
+                setLocalState((prev) => ({
+                  ...prev,
+                  workspaceMedia: (prev.workspaceMedia || []).filter((m) => m.id !== id),
+                }));
+              }}
+              onPublishWorkspaceMedia={(item) => {
+                setPublishInitialMedia({
+                  mediaUrl: item.mediaUrl,
+                  mediaType: item.mediaType,
+                  soundTitle: item.soundTitle,
+                  musicUrl: item.musicUrl,
+                });
+                setPublishOpen(true);
+              }}
             />
           </div>
         )}
@@ -1421,6 +1588,7 @@ function FashartBusinessApp() {
         onSubmitComment={handleSubmitComment}
         onRequireAuth={handleSignIn}
         onSelectTag={handleSelectTag}
+        onOpenAuthorPortfolio={(authorId) => setPortfolioAuthorId(authorId)}
         stylistMessages={stylistMessages}
         onStylistMessagesChange={setStylistMessages}
         workspaceContext={workspaceContext}
@@ -1574,9 +1742,13 @@ function FashartBusinessApp() {
         }
         authorHandle={userProfile?.handle || '@createur.fashart'}
         defaultCategory={selectedCategory === 'Toutes' ? 'Mode & Stylisme' : selectedCategory}
+        initialMedia={publishInitialMedia}
         lang={lang}
         theme={theme}
-        onClose={() => setPublishOpen(false)}
+        onClose={() => {
+          setPublishOpen(false);
+          setPublishInitialMedia(null);
+        }}
         onPublish={handlePublish}
       />
 
@@ -1617,20 +1789,23 @@ function FashartBusinessApp() {
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[46dvh] overflow-y-auto pr-1">
               <p className="text-xs font-semibold text-amber-400">
-                {lang === 'en' ? 'Built-in Studio Tracks' : 'Musiques Studio intégrées'}
+                {lang === 'en'
+                  ? 'Stars (Maître Gims, Céline Dion, Dadju) & Studio Tracks'
+                  : 'Stars (Maître Gims, Céline Dion, Dadju) & Musiques Studio'}
               </p>
               <div className="grid grid-cols-1 gap-1.5">
                 {AUDIO_PRESETS.map((track) => {
                   const title = lang === 'en' ? track.titleEn : track.titleFr;
+                  const genre = lang === 'en' ? track.genreEn : track.genreFr;
                   const active = musicPickerPost.musicUrl === track.url;
                   return (
                     <button
                       key={track.id}
                       type="button"
                       onClick={() => handleApplyMusicToPost(musicPickerPost, track.url, title)}
-                      className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition-colors ${
+                      className={`px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors ${
                         active
                           ? 'bg-amber-400/20 border-amber-400 text-amber-300 font-semibold'
                           : isLight
@@ -1638,8 +1813,13 @@ function FashartBusinessApp() {
                             : 'bg-[#040D28] border-blue-400/25 hover:border-amber-400/60'
                       }`}
                     >
-                      <span>♪ {title}</span>
-                      <span className="text-[11px] opacity-75">
+                      <div className="min-w-0">
+                        <p className="text-xs truncate">♪ {title}</p>
+                        <p className="text-[10px] opacity-70 truncate">
+                          {track.artist} · {genre}
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-semibold text-amber-400 shrink-0">
                         {lang === 'en' ? 'Apply' : 'Choisir'}
                       </span>
                     </button>
@@ -1650,8 +1830,51 @@ function FashartBusinessApp() {
 
             <div className="pt-2 border-t border-blue-400/20 space-y-2">
               <p className="text-xs font-semibold">
-                {lang === 'en' ? 'Or upload your own track' : 'Ou importer votre propre musique'}
+                {lang === 'en'
+                  ? 'Or upload / paste your own music'
+                  : 'Ou importer / coller votre propre musique'}
               </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input
+                  type="text"
+                  value={customMusicTitle}
+                  onChange={(e) => setCustomMusicTitle(e.target.value)}
+                  placeholder={lang === 'en' ? 'Track title...' : 'Nom de la musique...'}
+                  className={`border rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400 ${
+                    isLight
+                      ? 'bg-slate-50 border-blue-200 text-slate-900'
+                      : 'bg-[#040D28] border-blue-400/25 text-white'
+                  }`}
+                />
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={customMusicUrl}
+                    onChange={(e) => setCustomMusicUrl(e.target.value)}
+                    placeholder="https://... (.mp3 / .m4a)"
+                    className={`flex-1 min-w-0 border rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400 ${
+                      isLight
+                        ? 'bg-slate-50 border-blue-200 text-slate-900'
+                        : 'bg-[#040D28] border-blue-400/25 text-white'
+                    }`}
+                  />
+                  {customMusicUrl.trim() && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleApplyMusicToPost(
+                          musicPickerPost,
+                          customMusicUrl.trim(),
+                          customMusicTitle.trim() || 'Ma Musique',
+                        )
+                      }
+                      className="px-2.5 py-1.5 rounded-xl bg-amber-400 text-[#05102E] text-[11px] font-bold shrink-0"
+                    >
+                      OK
+                    </button>
+                  )}
+                </div>
+              </div>
               <input
                 ref={liveAudioInputRef}
                 type="file"
@@ -1706,6 +1929,7 @@ function FashartBusinessApp() {
       {/* Page 1: Full-Screen Welcome Showcase (Creator Workspace vs Start) */}
       <WelcomeChoiceOverlay
         isOpen={showWelcomeModal}
+        initialStep={welcomeInitialStep}
         isSignedIn={Boolean(user)}
         lang={lang}
         theme={theme}
@@ -1800,6 +2024,88 @@ function FashartBusinessApp() {
           showToast(specialty);
         }}
       />
+
+      {/* Creator Portfolio Modal (Browse all works of a chosen creator) */}
+      <CreatorPortfolioModal
+        authorId={portfolioAuthorId}
+        allPosts={allPosts}
+        isFollowing={portfolioAuthorId ? followingSet.has(portfolioAuthorId) : false}
+        isOwnProfile={Boolean(user && portfolioAuthorId === user.uid)}
+        lang={lang}
+        theme={theme}
+        onClose={() => setPortfolioAuthorId(null)}
+        onToggleFollow={handleToggleFollow}
+        onOpenPostInFeed={handleOpenPostInPassale}
+      />
+
+      {/* Scroll-Triggered Account Creation Invitation (After 2–3 Scrolls When Unsigned) */}
+      {scrollAccountPromptOpen && !user && !showWelcomeModal && nav === 'passale' && (
+        <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md px-1">
+          <div
+            className={`rounded-2xl border p-4 shadow-[0_20px_50px_rgba(2,6,23,0.75)] backdrop-blur-xl space-y-3 ${
+              isLight
+                ? 'bg-white/96 border-amber-300 text-slate-900'
+                : 'bg-[#071436]/96 border-amber-300/60 text-white'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-bold text-amber-500 dark:text-amber-300 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>PASSALE · FASHART BUSINESS</span>
+                </p>
+                <h3 className="font-editorial text-lg leading-tight">
+                  {lang === 'en'
+                    ? 'Create your Art & Business account'
+                    : 'Créez votre compte Art & Business'}
+                </h3>
+                <p className="text-[11px] opacity-80 leading-snug">
+                  {lang === 'en'
+                    ? 'Import your videos, photos, and music, and share public comments with creators worldwide.'
+                    : 'Importez vos vidéos, photos et musiques et commentez en direct avec toute la communauté mondiale.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  scrollPromptDismissedRef.current = true;
+                  setScrollAccountPromptOpen(false);
+                }}
+                className="p-1 rounded-lg hover:bg-white/10 shrink-0"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  scrollPromptDismissedRef.current = true;
+                  setScrollAccountPromptOpen(false);
+                  void handleSignIn();
+                }}
+                className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold hover:opacity-95 transition-opacity"
+              >
+                {t.enterGoogle}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  scrollPromptDismissedRef.current = true;
+                  setScrollAccountPromptOpen(false);
+                  setWelcomeInitialStep('workspace-setup');
+                  setShowWelcomeModal(true);
+                }}
+                className="py-2 px-3 rounded-xl border border-amber-300/60 text-xs font-semibold text-amber-500 dark:text-amber-300 hover:bg-amber-400/10 transition-colors"
+              >
+                {lang === 'en' ? 'Choose Domain' : 'Choisir Domaine'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

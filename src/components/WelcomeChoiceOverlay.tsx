@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   Check,
   Globe,
   LogIn,
@@ -19,8 +20,6 @@ import {
   TOTAL_BUSINESS_SPECIALTIES,
 } from '../data/domainsDirectory';
 import { AppLang, AppTheme, UI_COPY } from '../i18n/translations';
-import { IlluminatedFiligreeFrame } from './FloralFrame';
-import passaleCrestLogo from '../assets/images/passale_charismatic_logo_1796888604440.jpg';
 
 interface WelcomeChoiceOverlayProps {
   isOpen: boolean;
@@ -131,15 +130,6 @@ export function WelcomeChoiceOverlay({
       aria-modal="true"
       aria-labelledby="welcome-choice-title"
     >
-      {/* Illuminated Ornamental Filigree Frame */}
-      <IlluminatedFiligreeFrame />
-
-      {/* Ambient Luminous Aurora Behind Showcase */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animate-aurora-one absolute -top-24 left-1/4 w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,_rgba(251,191,36,0.2)_0%,_rgba(59,130,246,0.16)_45%,_transparent_70%)] blur-3xl" />
-        <div className="animate-aurora-two absolute -bottom-24 right-1/4 w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,_rgba(244,63,94,0.18)_0%,_rgba(251,191,36,0.12)_45%,_transparent_70%)] blur-3xl" />
-      </div>
-
       {/* Magical Center-Zoom Travel Portal Overlay */}
       {isTraveling && (
         <div
@@ -156,18 +146,18 @@ export function WelcomeChoiceOverlay({
       )}
 
       <div
-        className={`relative z-10 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto px-5 sm:px-9 py-5 ${
+        className={`flex-1 min-h-0 flex flex-col justify-between overflow-y-auto ${
           isTraveling ? 'animate-magic-travel pointer-events-none' : ''
         }`}
       >
-        {/* Minimal Corner Controls (Lang + Theme Only) */}
-        <header className="flex items-center justify-between shrink-0 pb-2">
+        {/* Top Bar: Language + Theme on Left, Passale Quick Entry on Right */}
+        <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 pt-4 pb-2 shrink-0">
           <div className="flex items-center gap-2">
             <div
               className={`inline-flex items-center rounded-xl border p-0.5 text-xs font-semibold ${
                 isLight
-                  ? 'bg-white/95 border-amber-300/70 text-slate-700 shadow-sm'
-                  : 'bg-[#071436]/90 border-amber-300/40 text-sky-100'
+                  ? 'bg-white/95 border-blue-200 text-slate-700 shadow-sm'
+                  : 'bg-[#071436]/90 border-blue-400/30 text-sky-100'
               }`}
             >
               <button
@@ -175,7 +165,7 @@ export function WelcomeChoiceOverlay({
                 onClick={() => onLangChange('fr')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   lang === 'fr'
-                    ? 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-bold'
+                    ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white'
                     : 'hover:opacity-80'
                 }`}
               >
@@ -186,7 +176,7 @@ export function WelcomeChoiceOverlay({
                 onClick={() => onLangChange('en')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   lang === 'en'
-                    ? 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-bold'
+                    ? 'bg-gradient-to-r from-blue-600 to-rose-500 text-white'
                     : 'hover:opacity-80'
                 }`}
               >
@@ -199,8 +189,8 @@ export function WelcomeChoiceOverlay({
               onClick={() => onThemeChange(isLight ? 'dark' : 'light')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
                 isLight
-                  ? 'bg-white/95 border-amber-300/70 text-slate-800 hover:bg-blue-50 shadow-sm'
-                  : 'bg-[#071436]/90 border-amber-300/40 text-sky-100 hover:bg-blue-900/50'
+                  ? 'bg-white/95 border-blue-200 text-slate-800 hover:bg-blue-50 shadow-sm'
+                  : 'bg-[#071436]/90 border-blue-400/30 text-sky-100 hover:bg-blue-900/50'
               }`}
               aria-label={isLight ? t.darkMode : t.lightMode}
             >
@@ -213,75 +203,125 @@ export function WelcomeChoiceOverlay({
             </button>
           </div>
 
-          <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]">
-            FASHART BUSINESS
-          </span>
+          <button
+            type="button"
+            onClick={triggerMagicStart}
+            disabled={isTraveling}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+              isLight
+                ? 'bg-white/95 border-blue-300 text-blue-900 hover:border-rose-400 shadow-sm'
+                : 'bg-[#071436]/90 border-blue-400/40 text-white hover:border-amber-300'
+            }`}
+          >
+            <span className="tracking-wide">Passale</span>
+            <span className="w-5 h-5 rounded-md bg-gradient-to-br from-blue-600 to-rose-500 text-white font-bold flex items-center justify-center text-[11px] shadow-sm">
+              P
+            </span>
+          </button>
         </header>
 
-        {step === 'choice' ? (
-          /* Pure, Clean Illuminated Page 1: Charismatic Passale Crest + Filigree Hero + Radiant Start CTA Only */
-          <div className="flex-1 min-h-0 flex flex-col items-center justify-between gap-4 py-1">
-            {/* Charismatic Passale Emblem Header */}
-            <div className="flex items-center gap-3.5 shrink-0">
-              <div className="relative p-1 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-500 to-rose-500 shadow-[0_0_28px_rgba(251,191,36,0.55)]">
-                <img
-                  src={passaleCrestLogo}
-                  alt="Logo Passale"
-                  referrerPolicy="no-referrer"
-                  className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-xl"
-                />
-              </div>
-              <div className="text-left">
-                <h1
-                  id="welcome-choice-title"
-                  className="font-editorial text-3xl sm:text-5xl tracking-tight leading-none font-bold bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-300 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(251,191,36,0.3)]"
-                >
-                  Passale
-                </h1>
-                <p
-                  className={`text-xs sm:text-sm font-medium mt-0.5 tracking-wide ${
-                    isLight ? 'text-blue-800' : 'text-amber-200/90'
+        {/* Main Full-Screen Welcome Experience */}
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-6 pb-3 pt-1">
+          {step === 'choice' ? (
+            <div className="w-full h-full flex flex-col items-center justify-between text-center gap-3 sm:gap-4">
+              {/* Brand Header */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div
+                  className={`p-1 rounded-xl border-2 shadow-md ${
+                    isLight ? 'bg-white border-amber-400/80' : 'bg-white/95 border-amber-300/80'
                   }`}
                 >
-                  FASHART BUSINESS · {t.brandSubtitle}
-                </p>
+                  <img
+                    src="/assets/fashart_business_logo.jpg"
+                    alt="Logo FASHART BUSINESS"
+                    className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-lg"
+                  />
+                </div>
+                <div className="text-left">
+                  <h1
+                    id="welcome-choice-title"
+                    className="font-editorial text-2xl sm:text-4xl tracking-tight leading-none"
+                  >
+                    <span className="text-blue-600 dark:text-sky-300 font-semibold italic">F</span>
+                    <span>ashart </span>
+                    <span className="text-rose-500 font-semibold italic">B</span>
+                    <span>usiness</span>
+                  </h1>
+                  <p
+                    className={`text-xs sm:text-sm font-medium mt-0.5 ${
+                      isLight ? 'text-blue-700' : 'text-amber-300'
+                    }`}
+                  >
+                    {t.brandSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              {/* Full-Screen Hero Showcase Featuring the Official FASHART BUSINESS Welcome Banner */}
+              <div className="relative w-full flex-1 min-h-[220px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-300/70 shadow-[0_20px_60px_rgba(2,6,23,0.55)] bg-[#14072b]">
+                <img
+                  src="/assets/aistudio/image_a24ca14a.png"
+                  alt="Bienvenue sur FASHART BUSINESS"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+
+              {/* Two Simple Direct Choices Spanning Full Width */}
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={triggerMagicStart}
+                  disabled={isTraveling}
+                  className="group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-rose-400 text-[#05102E] shadow-[0_10px_30px_rgba(251,191,36,0.35)] hover:scale-[1.005] transition-transform flex items-center justify-between gap-3 text-left"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
+                      <span>{t.startButton}</span>
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <p className="text-xs text-[#05102E]/85 font-medium mt-0.5">
+                      {lang === 'en'
+                        ? 'Open the video & photo feed immediately'
+                        : 'Entrer directement dans le flux vidéos & photos'}
+                    </p>
+                  </div>
+                  <span className="w-10 h-10 rounded-xl bg-[#05102E] text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setStep('workspace-setup')}
+                  className={`group p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 text-left shadow-lg ${
+                    isLight
+                      ? 'bg-white/95 hover:bg-blue-50 border-blue-300 hover:border-rose-400 text-slate-900'
+                      : 'bg-[#081740]/92 hover:bg-[#0d2057] border-blue-400/50 hover:border-rose-400 text-white'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2 font-bold text-lg sm:text-xl">
+                      <Briefcase className="w-4 h-4 text-rose-400" />
+                      <span>{t.creatorCardTitle}</span>
+                    </div>
+                    <p
+                      className={`text-xs mt-0.5 ${
+                        isLight ? 'text-slate-600' : 'text-sky-200/80'
+                      }`}
+                    >
+                      {lang === 'en'
+                        ? 'Choose your Art or Business studio'
+                        : 'Choisir mon domaine Art ou Business'}
+                    </p>
+                  </div>
+                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-rose-500 text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </button>
               </div>
             </div>
-
-            {/* Illuminated Filigree Framed Visual Showcase */}
-            <div className="relative w-full flex-1 min-h-[240px] max-w-6xl rounded-3xl overflow-hidden border-2 border-amber-300/80 shadow-[0_0_45px_rgba(251,191,36,0.3),0_24px_60px_rgba(2,6,23,0.65)] bg-[#14072b]">
-              <img
-                src="/assets/aistudio/image_a24ca14a.png"
-                alt="Bienvenue sur Passale FASHART BUSINESS"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-              {/* Soft Illuminated Filigree Edge Glaze */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-amber-200/45 shadow-[inset_0_0_50px_rgba(251,191,36,0.2)] rounded-3xl"
-              />
-            </div>
-
-            {/* Single Radiant Centered Start CTA (Explorer / Créer / Footer removed from Page 1) */}
-            <div className="w-full max-w-md shrink-0 pb-1">
-              <button
-                type="button"
-                onClick={triggerMagicStart}
-                disabled={isTraveling}
-                className="group relative w-full py-4 px-7 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-rose-400 text-[#05102E] shadow-[0_0_34px_rgba(251,191,36,0.65)] hover:shadow-[0_0_46px_rgba(251,191,36,0.95)] hover:scale-[1.015] active:scale-[0.98] transition-all flex items-center justify-center gap-4 border border-amber-100/80"
-              >
-                <Sparkles className="w-5 h-5 text-[#05102E] animate-sparkle shrink-0" />
-                <span className="font-editorial text-2xl sm:text-3xl font-bold tracking-wide">
-                  {t.startButton}
-                </span>
-                <span className="w-9 h-9 rounded-xl bg-[#05102E] text-amber-300 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform shadow-md">
-                  <ArrowRight className="w-5 h-5" />
-                </span>
-              </button>
-            </div>
-          </div>
-        ) : (
+          ) : (
           /* Workspace Setup View (Opened when creator chooses to create an account/studio after entering) */
           <div className="flex-1 min-h-0 flex items-center justify-center py-2">
             <div
@@ -306,12 +346,12 @@ export function WelcomeChoiceOverlay({
                 </button>
                 <div className="flex items-center gap-2">
                   <img
-                    src={passaleCrestLogo}
-                    alt="Passale"
-                    className="w-7 h-7 rounded-lg object-cover border border-amber-300/70"
+                    src="/assets/fashart_business_logo.jpg"
+                    alt="FASHART BUSINESS"
+                    className="w-7 h-7 rounded-lg bg-white p-0.5 object-contain border border-amber-300/60"
                   />
                   <span className="text-xs font-semibold text-amber-500 dark:text-amber-300">
-                    PASSALE · FASHART BUSINESS
+                    FASHART BUSINESS
                   </span>
                 </div>
               </div>
@@ -502,6 +542,11 @@ export function WelcomeChoiceOverlay({
             </div>
           </div>
         )}
+        </div>
+
+        <footer className="relative z-10 pb-3 text-center text-[11px] opacity-60 shrink-0">
+          FASHART BUSINESS · Passale
+        </footer>
       </div>
     </div>
   );

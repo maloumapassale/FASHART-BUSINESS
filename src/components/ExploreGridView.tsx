@@ -1,4 +1,4 @@
-import { Film, Search, Sparkles, X } from 'lucide-react';
+import { Film, Search, Sparkles, Star, X } from 'lucide-react';
 import {
   ART_CATEGORIES,
   BUSINESS_CATEGORIES,
@@ -9,6 +9,12 @@ import {
   formatCompactCount,
   getCategoryUniverse,
 } from '../types/fashion';
+import {
+  ALL_DOMAIN_FAMILIES,
+  getSpecialtyShowcaseMeta,
+  TOTAL_ART_SPECIALTIES,
+  TOTAL_BUSINESS_SPECIALTIES,
+} from '../data/domainsDirectory';
 import { AppLang, AppTheme, getCategoryLabel, UI_COPY } from '../i18n/translations';
 import { FloralCorner } from './FloralFrame';
 
@@ -27,6 +33,7 @@ interface ExploreGridViewProps {
   onSearchChange: (q: string) => void;
   onOpenPostInFeed: (postId: string) => void;
   onOpenDirectory?: () => void;
+  onOpenCreatorPortfolio?: (authorId: string) => void;
 }
 
 export function ExploreGridView({
@@ -44,7 +51,22 @@ export function ExploreGridView({
   onSearchChange,
   onOpenPostInFeed,
   onOpenDirectory,
+  onOpenCreatorPortfolio,
 }: ExploreGridViewProps) {
+  const totalDirectoryCount = TOTAL_ART_SPECIALTIES + TOTAL_BUSINESS_SPECIALTIES;
+  const featuredAtlasCards = ALL_DOMAIN_FAMILIES.slice(0, 14).map((fam, idx) => {
+    const spec =
+      fam.id === 'art_music'
+        ? 'Musique classique'
+        : fam.id === 'art_fashion'
+          ? 'Haute couture'
+          : fam.specialties[0];
+    return {
+      fam,
+      spec,
+      meta: getSpecialtyShowcaseMeta(spec, fam, idx),
+    };
+  });
   const t = UI_COPY[lang];
   const isLight = theme === 'light';
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -224,6 +246,64 @@ export function ExploreGridView({
           </div>
         </div>
 
+        {/* Visual Star Showcase Strip for the 430 Global Art & Business Domains */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold flex items-center gap-1.5 text-amber-500 dark:text-amber-300">
+              <Star className="w-3.5 h-3.5 fill-current" />
+              <span>
+                {lang === 'en'
+                  ? `Global Stars & ${totalDirectoryCount} Art / Business Domains`
+                  : `Stars Mondiales & ${totalDirectoryCount} Domaines Art / Business`}
+              </span>
+            </p>
+            {onOpenDirectory && (
+              <button
+                type="button"
+                onClick={onOpenDirectory}
+                className="text-xs font-semibold text-blue-500 dark:text-sky-300 hover:underline"
+              >
+                {lang === 'en' ? `See all ${totalDirectoryCount} →` : `Explorer les ${totalDirectoryCount} →`}
+              </button>
+            )}
+          </div>
+          <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            {featuredAtlasCards.map(({ fam, spec, meta }) => (
+              <button
+                key={`${fam.id}_${spec}`}
+                type="button"
+                onClick={() => {
+                  onUniverseChange(fam.universe);
+                  onSelectCategory(fam.coreCategory);
+                }}
+                className={`group w-40 shrink-0 rounded-2xl overflow-hidden border text-left transition-all hover:border-amber-400 ${
+                  isLight ? 'bg-white border-blue-200' : 'bg-[#071436] border-blue-400/25'
+                }`}
+              >
+                <div className="relative h-24 w-full overflow-hidden bg-slate-950">
+                  <img
+                    src={meta.imageUrl}
+                    alt={`${spec} — ${meta.starExample}`}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/85 to-transparent" />
+                  <span className="absolute bottom-1 left-2 right-2 text-[10px] font-semibold text-amber-200 truncate">
+                    {spec}
+                  </span>
+                </div>
+                <div className="p-2">
+                  <p className="text-[10px] font-semibold truncate text-sky-600 dark:text-sky-300">
+                    ★ {meta.starExample}
+                  </p>
+                  <p className="text-[9px] opacity-65 truncate">{meta.starCity}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {filtered.length === 0 ? (
           <div
             className={`py-20 text-center border rounded-2xl space-y-3 ${
@@ -294,7 +374,26 @@ export function ExploreGridView({
                   )}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#03091B]/90 via-[#03091B]/45 to-transparent" />
                   <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-                    <span className="font-medium truncate">{post.authorHandle}</span>
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        if (!onOpenCreatorPortfolio) return;
+                        e.stopPropagation();
+                        onOpenCreatorPortfolio(post.authorId);
+                      }}
+                      onKeyDown={(e) => {
+                        if (!onOpenCreatorPortfolio) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenCreatorPortfolio(post.authorId);
+                        }
+                      }}
+                      className="font-medium truncate hover:text-amber-300 hover:underline cursor-pointer"
+                    >
+                      {post.authorHandle}
+                    </span>
                     <span className="font-mono-tabular text-rose-300 shrink-0">
                       {formatCompactCount(post.likesCount)} ♥
                     </span>

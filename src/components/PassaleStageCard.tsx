@@ -8,6 +8,7 @@ import {
   Heart,
   MessageCircle,
   MoreVertical,
+  Music,
   Play,
   Share2,
   Shirt,
@@ -52,6 +53,7 @@ interface PassaleStageCardProps {
   onOpenAi: () => void;
   onOpenMusicPicker: (post: FashionPost) => void;
   onOpenShare: (post: FashionPost) => void;
+  onOpenAuthorPortfolio?: (authorId: string) => void;
   onDeletePost?: (post: FashionPost) => void;
 }
 
@@ -83,6 +85,7 @@ export function PassaleStageCard({
   onOpenAi,
   onOpenMusicPicker,
   onOpenShare,
+  onOpenAuthorPortfolio,
   onDeletePost,
 }: PassaleStageCardProps) {
   const t = UI_COPY[lang];
@@ -464,27 +467,36 @@ export function PassaleStageCard({
           className="absolute inset-x-3.5 sm:inset-x-6 bottom-[52px] z-20 pr-16 space-y-1.5 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Avatar + @handle + Crisp White "S'abonner" Button */}
+          {/* Avatar + @handle (click to browse creator portfolio) + Crisp White Follow Button */}
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={onOpenDetails}
-              className="w-8 h-8 rounded-full overflow-hidden border border-white/50 bg-[#071436] shrink-0 flex items-center justify-center text-white text-xs font-bold"
+              onClick={() =>
+                onOpenAuthorPortfolio ? onOpenAuthorPortfolio(post.authorId) : onOpenDetails()
+              }
+              title={
+                lang === 'en'
+                  ? `View ${post.authorName}'s portfolio`
+                  : `Voir le portfolio de ${post.authorName}`
+              }
+              className="flex items-center gap-2 min-w-0 group text-left"
             >
-              {post.mediaType === 'image' && !imageError && !avatarError ? (
-                <img
-                  src={post.mediaUrl}
-                  alt={post.authorName}
-                  onError={() => setAvatarError(true)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                initials[0]
-              )}
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-amber-300/70 bg-[#071436] shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-[0_0_10px_rgba(251,191,36,0.35)]">
+                {post.mediaType === 'image' && !imageError && !avatarError ? (
+                  <img
+                    src={post.mediaUrl}
+                    alt={post.authorName}
+                    onError={() => setAvatarError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  initials[0]
+                )}
+              </div>
+              <span className="text-sm font-semibold text-white group-hover:text-amber-300 transition-colors truncate max-w-[150px]">
+                {post.authorHandle}
+              </span>
             </button>
-            <span className="text-sm font-semibold text-white truncate max-w-[140px]">
-              {post.authorHandle}
-            </span>
             {!isOwnPost && (
               <button
                 type="button"
@@ -505,14 +517,17 @@ export function PassaleStageCard({
             {post.caption}
           </p>
 
-          {/* Music Track Line */}
+          {/* Prominent Music Selector / Importer Pill */}
           <button
             type="button"
             onClick={() => onOpenMusicPicker(post)}
-            className="inline-flex items-center gap-1.5 text-xs text-white/85 hover:text-amber-300 transition-colors max-w-full"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 border border-amber-300/45 text-xs text-white hover:text-amber-200 transition-all max-w-full shadow-md"
           >
-            <Play className="w-3 h-3 fill-current shrink-0" />
-            <span className="truncate">{post.soundTitle}</span>
+            <Music className="w-3 h-3 text-amber-300 shrink-0" />
+            <span className="truncate font-medium">{post.soundTitle}</span>
+            <span className="text-[10px] font-bold text-amber-300 shrink-0 pl-1 border-l border-white/20">
+              {lang === 'en' ? 'Change' : 'Choisir'}
+            </span>
           </button>
         </div>
 

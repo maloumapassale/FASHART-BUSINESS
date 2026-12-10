@@ -1,13 +1,38 @@
-import { FormEvent, useState } from 'react';
-import { Bookmark, Film, Heart, LogIn, LogOut, Pencil, Plus, Shirt, User as UserIcon } from 'lucide-react';
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import {
+  Bookmark,
+  Film,
+  Heart,
+  Image as ImageIcon,
+  LogIn,
+  LogOut,
+  Music,
+  Pencil,
+  Plus,
+  Send,
+  Shirt,
+  Trash2,
+  Upload,
+  User as UserIcon,
+} from 'lucide-react';
 import {
   FashionPost,
   FIELD_LIMITS,
   formatCompactCount,
   PublicCreatorProfile,
 } from '../types/fashion';
-import { AppLang, AppTheme, getCategoryLabel, UI_COPY } from '../i18n/translations';
+import { AppLang, AppTheme, AUDIO_PRESETS, getCategoryLabel, UI_COPY } from '../i18n/translations';
 import { FloralCorner } from './FloralFrame';
+
+export interface WorkspaceMediaItem {
+  id: string;
+  title: string;
+  mediaType: 'image' | 'video';
+  mediaUrl: string;
+  musicUrl?: string;
+  soundTitle?: string;
+  addedAtMs: number;
+}
 
 interface ProfileViewProps {
   mode: 'profile' | 'saved';
@@ -16,6 +41,7 @@ interface ProfileViewProps {
   allPosts: FashionPost[];
   likedIds: Set<string>;
   bookmarkedIds: Set<string>;
+  workspaceMedia?: WorkspaceMediaItem[];
   lang: AppLang;
   theme: AppTheme;
   onSignIn: () => void;
@@ -28,6 +54,9 @@ interface ProfileViewProps {
   }) => Promise<void>;
   onOpenPostInFeed: (postId: string) => void;
   onOpenPublishModal: () => void;
+  onImportWorkspaceMedia?: (item: WorkspaceMediaItem) => void;
+  onRemoveWorkspaceMedia?: (id: string) => void;
+  onPublishWorkspaceMedia?: (item: WorkspaceMediaItem) => void;
 }
 
 export function ProfileView({
@@ -37,6 +66,7 @@ export function ProfileView({
   allPosts,
   likedIds,
   bookmarkedIds,
+  workspaceMedia = [],
   lang,
   theme,
   onSignIn,
@@ -44,6 +74,9 @@ export function ProfileView({
   onUpdateProfile,
   onOpenPostInFeed,
   onOpenPublishModal,
+  onImportWorkspaceMedia,
+  onRemoveWorkspaceMedia,
+  onPublishWorkspaceMedia,
 }: ProfileViewProps) {
   const t = UI_COPY[lang];
   const isLight = theme === 'light';
@@ -56,6 +89,17 @@ export function ProfileView({
   const [styleSignature, setStyleSignature] = useState(userProfile?.styleSignature || '');
   const [bio, setBio] = useState(userProfile?.bio || '');
   const [saving, setSaving] = useState(false);
+
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [selectedMusicUrl, setSelectedMusicUrl] = useState(AUDIO_PRESETS[0].url);
+  const [selectedMusicTitle, setSelectedMusicTitle] = useState(
+    lang === 'en' ? AUDIO_PRESETS[0].titleEn : AUDIO_PRESETS[0].titleFr,
+  );
+
+  const wsVideoInputRef = useRef<HTMLInputElement | null>(null);
+  const wsImageInputRef = useRef<HTMLInputElement | null>(null);
+  const wsAudioInputRef = useRef<HTMLInputElement | null>(null);
 
   const myPosts = userProfile
     ? allPosts.filter((p) => p.authorId === userProfile.uid || p.authorId === 'local_creator')
@@ -83,6 +127,86 @@ export function ProfileView({
       setEditing(false);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleWorkspaceMediaFiles = async (
+    e: ChangeEvent<HTMLInputElement>,
+    forcedType: 'image' | 'video',
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0 || !onImportWorkspaceMedia) return;
+    setImportError(null);
+    setUploadingMedia(true);
+    try {
+      for (const file of files) {
+        const res = await fetch('/api/media/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        });
+        const data = (await res.json()) as {
+          url?: string;
+          mediaType?: 'image' | 'video' | 'audio';
+          error?: string;
+        };
+        if (!res.ok || !data.url) {
+          throw new Error(data.error || 'Import error');
+        }
+        const title = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Média Atelier';
+        onImportWorkspaceMedia({
+          id: `ws_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          mediaType: forcedType,
+          mediaUrl: data.url,
+          musicUrl: selectedMusicUrl,
+          soundTitle: selectedMusicTitle,
+          addedAtMs: Date.now(),
+        });
+      }
+    } catch (err) {
+      setImportError(
+        err instanceof Error
+          ? err.message
+          : lang === 'en'
+            ? 'Failed to import media'
+            : 'Échec de l’importation du fichier',
+      );
+    } finally {
+      setUploadingMedia(false);
+      if (wsVideoInputRef.current) wsVideoInputRef.current.value = '';
+      if (wsImageInputRef.current) wsImageInputRef.current.value = '';
+    }
+  };
+
+  const handleWorkspaceAudioFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportError(null);
+    setUploadingMedia(true);
+    try {
+      const res = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'audio/mpeg' },
+        body: file,
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Audio error');
+      }
+      setSelectedMusicUrl(data.url);
+      setSelectedMusicTitle(file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Ma Musique');
+    } catch (err) {
+      setImportError(
+        err instanceof Error
+          ? err.message
+          : lang === 'en'
+            ? 'Failed to import audio'
+            : 'Échec de l’importation audio',
+      );
+    } finally {
+      setUploadingMedia(false);
+      if (wsAudioInputRef.current) wsAudioInputRef.current.value = '';
     }
   };
 
@@ -298,6 +422,204 @@ export function ProfileView({
                   </button>
                 </div>
               </form>
+            )}
+          </div>
+        )}
+
+        {mode === 'profile' && onImportWorkspaceMedia && (
+          <div
+            className={`relative border rounded-3xl p-5 space-y-4 shadow-xl ${
+              isLight ? 'bg-white border-blue-200' : 'bg-[#071436] border-amber-300/35'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-amber-500 dark:text-amber-300 flex items-center gap-1.5">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Working Environment Media Studio'
+                      : 'Espace de Travail · Importer Vidéos, Photos & Musiques'}
+                  </span>
+                </p>
+                <h2 className="font-editorial text-xl sm:text-2xl mt-0.5">
+                  {lang === 'en'
+                    ? 'Import files directly into your workspace'
+                    : 'Importez vos vidéos, photos et sons dans votre Atelier'}
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={wsVideoInputRef}
+                  type="file"
+                  multiple
+                  accept="video/mp4,video/webm,video/quicktime,video/*"
+                  className="hidden"
+                  onChange={(e) => void handleWorkspaceMediaFiles(e, 'video')}
+                />
+                <input
+                  ref={wsImageInputRef}
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,image/*"
+                  className="hidden"
+                  onChange={(e) => void handleWorkspaceMediaFiles(e, 'image')}
+                />
+                <input
+                  ref={wsAudioInputRef}
+                  type="file"
+                  accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
+                  className="hidden"
+                  onChange={(e) => void handleWorkspaceAudioFile(e)}
+                />
+
+                <button
+                  type="button"
+                  disabled={uploadingMedia}
+                  onClick={() => wsVideoInputRef.current?.click()}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  <span>
+                    {uploadingMedia
+                      ? '...'
+                      : lang === 'en'
+                        ? 'Import Videos'
+                        : 'Importer Vidéo(s)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={uploadingMedia}
+                  onClick={() => wsImageInputRef.current?.click()}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 ${
+                    isLight
+                      ? 'bg-slate-50 border-blue-200 text-slate-800 hover:bg-blue-50'
+                      : 'bg-[#040D28] border-blue-400/30 text-sky-100 hover:border-amber-300'
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
+                  <span>
+                    {uploadingMedia
+                      ? '...'
+                      : lang === 'en'
+                        ? 'Import Photos'
+                        : 'Importer Photo(s)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={uploadingMedia}
+                  onClick={() => wsAudioInputRef.current?.click()}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 ${
+                    isLight
+                      ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                      : 'bg-amber-400/15 border-amber-300/40 text-amber-200 hover:bg-amber-400/25'
+                  }`}
+                >
+                  <Music className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Import Music' : 'Importer Musique'}</span>
+                </button>
+              </div>
+            </div>
+
+            {importError && (
+              <p className="text-xs text-rose-400 font-medium">{importError}</p>
+            )}
+
+            {/* Quick Default Music Choice for Imported Media */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <span className="text-[11px] opacity-75 shrink-0">
+                {lang === 'en' ? 'Workspace soundtrack:' : 'Musique par défaut :'}
+              </span>
+              {AUDIO_PRESETS.slice(0, 4).map((track) => {
+                const title = lang === 'en' ? track.titleEn : track.titleFr;
+                const active = selectedMusicUrl === track.url;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedMusicUrl(track.url);
+                      setSelectedMusicTitle(title);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap shrink-0 border transition-colors ${
+                      active
+                        ? 'bg-amber-400/25 border-amber-400 text-amber-600 dark:text-amber-300 font-semibold'
+                        : isLight
+                          ? 'bg-slate-50 border-blue-200 text-slate-700'
+                          : 'bg-[#040D28] border-blue-400/20 text-sky-200'
+                    }`}
+                  >
+                    ♪ {track.artist}
+                  </button>
+                );
+              })}
+              {selectedMusicUrl && !AUDIO_PRESETS.slice(0, 4).some((p) => p.url === selectedMusicUrl) && (
+                <span className="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 whitespace-nowrap shrink-0">
+                  ♪ {selectedMusicTitle}
+                </span>
+              )}
+            </div>
+
+            {workspaceMedia.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
+                {workspaceMedia.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`rounded-2xl overflow-hidden border flex flex-col ${
+                      isLight ? 'bg-slate-50 border-blue-200' : 'bg-[#040D28] border-blue-400/25'
+                    }`}
+                  >
+                    <div className="relative aspect-[3/4] bg-black">
+                      {item.mediaType === 'video' ? (
+                        <video
+                          src={item.mediaUrl}
+                          controls
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={item.mediaUrl}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      {onRemoveWorkspaceMedia && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveWorkspaceMedia(item.id)}
+                          aria-label="Retirer"
+                          className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 text-rose-300 hover:bg-rose-600 hover:text-white transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="p-2.5 space-y-2 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-xs font-semibold truncate">{item.title}</p>
+                        <p className="text-[10px] opacity-70 truncate">
+                          ♪ {item.soundTitle || selectedMusicTitle}
+                        </p>
+                      </div>
+                      {onPublishWorkspaceMedia && (
+                        <button
+                          type="button"
+                          onClick={() => onPublishWorkspaceMedia(item)}
+                          className="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-rose-500 text-[#05102E] text-[11px] font-bold flex items-center justify-center gap-1 hover:brightness-105"
+                        >
+                          <Send className="w-3 h-3" />
+                          <span>{lang === 'en' ? 'Publish' : 'Publier sur Passale'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
