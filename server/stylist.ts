@@ -38,6 +38,43 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
+
+/** Erreurs temporaires de Gemini (surcharge 503, quota 429) : on réessaie puis on bascule de modèle. */
+function isTransientError(error: unknown): boolean {
+  const text = error instanceof Error ? error.message : String(error);
+  return /"code":\s*(429|500|503|504)|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand/i.test(text);
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  contents: { role: 'user' | 'model'; parts: { text: string }[] }[],
+  systemInstruction: string,
+) {
+  const models = [
+    process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+    ...(process.env.GEMINI_FALLBACK_MODELS || 'gemini-2.5-flash')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean),
+  ];
+  let lastError: unknown;
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return await ai.models.generateContent({ model, contents, config: { systemInstruction } });
+      } catch (error) {
+        lastError = error;
+        console.error(`FASHART IA attempt failed (${model}, try ${attempt + 1}):`, error instanceof Error ? error.message : error);
+        if (!isTransientError(error)) break; // modèle inconnu / requête invalide → modèle suivant
+        await sleep(600 * (attempt + 1));
+      }
+    }
+  }
+  throw lastError;
+}
+
 /**
  * Logique du conseiller FASHART IA, partagée entre le serveur Express (dev / hébergement Node)
  * et la fonction Vercel `api/stylist/chat.ts`.
@@ -81,11 +118,7 @@ Strict rules:
 3. Give concrete, actionable advice (positioning, clients, materials, pricing, partnerships, colors, composition, WhatsApp business pitching) in 3 to 6 concise structured sentences.${workspaceBlock}${lookContextBlock}`;
 
     const ai = getGeminiClient();
-    const response = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
-      contents: cleanMessages,
-      config: { systemInstruction },
-    });
+    const response = await generateWithFallback(ai, cleanMessages, systemInstruction);
 
     const replyText = response.text?.trim();
     if (!replyText) {
