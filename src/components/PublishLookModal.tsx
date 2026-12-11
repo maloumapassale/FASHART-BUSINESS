@@ -1,3 +1,4 @@
+import { uploadMedia } from '../lib/mediaUpload';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Film, Image as ImageIcon, Music, Plus, Trash2, Upload, X } from 'lucide-react';
 import {
@@ -286,19 +287,7 @@ export function PublishLookModal({
     setError(null);
     setUploadingFile(true);
     try {
-      const response = await fetch('/api/media/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream' },
-        body: file,
-      });
-      const data = (await response.json()) as {
-        url?: string;
-        mediaType?: 'image' | 'video' | 'audio';
-        error?: string;
-      };
-      if (!response.ok || !data.url) {
-        throw new Error(data.error || 'Échec du téléversement.');
-      }
+      const data = await uploadMedia(file);
       setMediaUrl(data.url);
       setMediaType(forcedType || (data.mediaType === 'video' ? 'video' : 'image'));
     } catch (err) {
@@ -316,19 +305,7 @@ export function PublishLookModal({
     setError(null);
     setUploadingAudio(true);
     try {
-      const response = await fetch('/api/media/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'audio/mpeg' },
-        body: file,
-      });
-      const data = (await response.json()) as {
-        url?: string;
-        mediaType?: 'image' | 'video' | 'audio';
-        error?: string;
-      };
-      if (!response.ok || !data.url) {
-        throw new Error(data.error || 'Échec du téléversement audio.');
-      }
+      const data = await uploadMedia(file, 'audio/mpeg');
       setMusicUrl(data.url);
       const baseName = file.name.replace(/\.[^.]+$/, '').slice(0, 60);
       if (baseName) setSoundTitle(baseName);

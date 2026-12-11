@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { auth, googleProvider } from './lib/firebase';
+import { uploadMedia } from './lib/mediaUpload';
 import { CURATED_COMMENTS, CURATED_CREATORS, CURATED_LOOKS } from './data/curatedLooks';
 import {
   addFashionComment,
@@ -2038,13 +2039,7 @@ function FashartBusinessApp() {
                   if (!file) return;
                   setUploadingMusicLive(true);
                   try {
-                    const res = await fetch('/api/media/upload', {
-                      method: 'POST',
-                      headers: { 'Content-Type': file.type || 'audio/mpeg' },
-                      body: file,
-                    });
-                    const data = (await res.json()) as { url?: string; error?: string };
-                    if (!res.ok || !data.url) throw new Error(data.error || 'Upload error');
+                    const data = await uploadMedia(file, 'audio/mpeg');
                     const title = file.name.replace(/\.[^.]+$/, '').slice(0, 50) || 'Ma Musique';
                     handleApplyMusicToPost(musicPickerPost, data.url, title);
                   } catch {

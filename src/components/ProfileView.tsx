@@ -1,3 +1,4 @@
+import { uploadMedia } from '../lib/mediaUpload';
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
@@ -230,19 +231,7 @@ export function ProfileView({
     setUploadingMedia(true);
     try {
       for (const file of files) {
-        const res = await fetch('/api/media/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
-        });
-        const data = (await res.json()) as {
-          url?: string;
-          mediaType?: 'image' | 'video' | 'audio';
-          error?: string;
-        };
-        if (!res.ok || !data.url) {
-          throw new Error(data.error || 'Import error');
-        }
+        const data = await uploadMedia(file);
         const title = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Média Atelier';
         onImportWorkspaceMedia({
           id: `ws_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -275,15 +264,7 @@ export function ProfileView({
     setImportError(null);
     setUploadingMedia(true);
     try {
-      const res = await fetch('/api/media/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'audio/mpeg' },
-        body: file,
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'Audio error');
-      }
+      const data = await uploadMedia(file, 'audio/mpeg');
       const title = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Ma Musique';
       await handleSaveStudioMusicToProfile(data.url, title);
     } catch (err) {
