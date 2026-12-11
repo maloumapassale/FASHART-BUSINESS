@@ -21,11 +21,11 @@ import worldTokyoNeonArtImg from '../assets/images/world_tokyo_neon_art_17968232
 import worldDubaiArchitectureImg from '../assets/images/world_dubai_architecture_1796823226467.jpg';
 import worldGizaPyramidsImg from '../assets/images/world_giza_pyramids_1796823227291.jpg';
 import worldLouvreArtImg from '../assets/images/world_louvre_art_1796823227932.jpg';
-import starGimsClassicImg from '../assets/images/star_gims_classic_1796888605265.jpg';
-import starCelineVocalImg from '../assets/images/star_celine_vocal_1796888604259.jpg';
-import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796888604718.jpg';
-import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796888603911.jpg';
-import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796888603192.jpg';
+import starGimsClassicImg from '../assets/images/star_gims_classic_1796978932252.jpg';
+import starCelineVocalImg from '../assets/images/star_celine_vocal_1796978932712.jpg';
+import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796978932895.jpg';
+import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796978933302.jpg';
+import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796978932737.jpg';
 import afriqueDanseImg from '../assets/images/afrique_danse_art_contemporain_1796803729637.jpg';
 import afriqueTissageImg from '../assets/images/afrique_tissage_kente_atelier_1796803731580.jpg';
 import bwModelisteCoutureImg from '../assets/images/bw_modeliste_couture_jour_1796740841712.jpg';

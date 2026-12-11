@@ -1112,15 +1112,15 @@ function FashartBusinessApp() {
         {justEntered && (
           <div
             aria-hidden="true"
-            className="animate-whitesand-veil-fade pointer-events-none fixed inset-0 z-50 overflow-hidden bg-gradient-to-br from-white/95 via-amber-100/85 to-rose-100/75"
+            className="animate-whitesand-veil-fade pointer-events-none fixed inset-0 z-50 overflow-hidden mix-blend-screen bg-[radial-gradient(circle_at_50%_54%,rgba(255,250,235,0.52)_0%,rgba(251,191,36,0.22)_34%,rgba(244,63,94,0.1)_64%,transparent_100%)]"
           >
-            <div className="animate-spark-star-main absolute top-[54%] left-1/2 w-[90vmax] h-[90vmax] bg-gradient-to-br from-white via-amber-200 to-rose-200" />
-            <div className="animate-spark-star-sub absolute top-[54%] left-1/2 w-[78vmax] h-[78vmax] bg-gradient-to-tr from-sky-100 via-white to-amber-100" />
-            {[15, 60, 105, 150, 195, 240, 285, 330].map((deg) => (
+            <div className="animate-spark-needle-x absolute top-[54%] left-1/2 w-[85vw] h-[2px] bg-gradient-to-r from-transparent via-amber-100 to-transparent blur-[0.5px]" />
+            <div className="animate-spark-star-main absolute top-[54%] left-1/2 w-[36vmax] h-[36vmax] bg-gradient-to-br from-white/70 via-amber-200/40 to-transparent blur-md" />
+            {[18, 62, 108, 154, 198, 244, 288, 332].map((deg) => (
               <div
                 key={deg}
                 style={{ ['--ang' as string]: `${deg}deg` }}
-                className="animate-spark-streak absolute top-[54%] left-1/2 w-28 sm:w-44 h-1.5 bg-gradient-to-r from-amber-300 via-white to-rose-300"
+                className="animate-spark-streak absolute top-[54%] left-1/2 w-8 sm:w-12 h-[1.5px] bg-gradient-to-r from-transparent via-amber-200 to-white"
               />
             ))}
           </div>
@@ -2023,7 +2023,7 @@ function FashartBusinessApp() {
           setSelectedCategory('Toutes');
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 900);
+          window.setTimeout(() => setJustEntered(false), 680);
           showToast(
             lang === 'en'
               ? 'Welcome to FASHART BUSINESS'
@@ -2116,7 +2116,7 @@ function FashartBusinessApp() {
           }
           setShowWelcomeModal(false);
           setJustEntered(true);
-          window.setTimeout(() => setJustEntered(false), 900);
+          window.setTimeout(() => setJustEntered(false), 680);
           showToast(
             lang === 'en'
               ? `${displayField} workspace ready`

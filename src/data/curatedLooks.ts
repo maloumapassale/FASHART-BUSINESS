@@ -1,9 +1,9 @@
 import { FashionComment, FashionPost, PublicCreatorProfile } from '../types/fashion';
-import starGimsClassicImg from '../assets/images/star_gims_classic_1796888605265.jpg';
-import starCelineVocalImg from '../assets/images/star_celine_vocal_1796888604259.jpg';
-import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796888604718.jpg';
-import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796888603911.jpg';
-import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796888603192.jpg';
+import starGimsClassicImg from '../assets/images/star_gims_classic_1796978932252.jpg';
+import starCelineVocalImg from '../assets/images/star_celine_vocal_1796978932712.jpg';
+import starDadjuAfroloveImg from '../assets/images/star_dadju_afrolove_1796978932895.jpg';
+import worldBusinessTycoonImg from '../assets/images/world_business_tycoon_1796978933302.jpg';
+import artGalerieEtoilesImg from '../assets/images/art_galerie_etoiles_1796978932737.jpg';
 import worldParisCoutureImg from '../assets/images/world_paris_couture_1796823224931.jpg';
 import worldNewYorkFinanceImg from '../assets/images/world_newyork_finance_1796823225666.jpg';
 import worldTokyoNeonArtImg from '../assets/images/world_tokyo_neon_art_1796823226291.jpg';

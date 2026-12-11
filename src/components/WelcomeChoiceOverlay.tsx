@@ -126,7 +126,7 @@ export function WelcomeChoiceOverlay({
     setIsTraveling(true);
     window.setTimeout(() => {
       onChooseVisitor();
-    }, 900);
+    }, 720);
   };
 
   const handleConfirmWorkspace = async (connectGoogle: boolean) => {
@@ -134,7 +134,7 @@ export function WelcomeChoiceOverlay({
     setSubmitting(true);
     setIsTraveling(true);
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 900));
+      await new Promise((resolve) => window.setTimeout(resolve, 720));
       await onChooseWorkspace({
         category: selectedCategory,
         specialty: selectedSpecialty,
@@ -162,30 +162,28 @@ export function WelcomeChoiceOverlay({
       aria-modal="true"
       aria-labelledby="welcome-choice-title"
     >
-      {/* Starburst Spark Flash Transition Into Page 2 (Zero Round Circles) */}
+      {/* Subtle, Ethereal & Magical Sparkle Transition Into Page 2 */}
       {isTraveling && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+          className="pointer-events-none fixed inset-0 z-50 overflow-hidden mix-blend-screen"
         >
-          {/* Full-screen Luminous Flash Bloom Peak */}
-          <div className="animate-spark-flash-veil absolute inset-0 bg-gradient-to-br from-[#fffdf7] via-[#fde68a] to-[#ffe4e6]" />
+          {/* Soft Atmospheric Champagne & Rose Shimmer */}
+          <div className="animate-spark-flash-veil absolute inset-0 bg-[radial-gradient(circle_at_50%_56%,rgba(255,250,235,0.65)_0%,rgba(251,191,36,0.32)_36%,rgba(244,63,94,0.14)_68%,transparent_100%)]" />
 
-          {/* Razor-Sharp Horizontal & Vertical Flare Cross */}
-          <div className="animate-spark-needle-x absolute top-[56%] left-1/2 w-[150vmax] h-[16vmax] bg-gradient-to-r from-transparent via-white via-amber-200 to-transparent shadow-[0_0_60px_rgba(255,255,255,0.95)]" />
+          {/* Whisper-Thin Silk Horizontal Glint */}
+          <div className="animate-spark-needle-x absolute top-[56%] left-1/2 w-[92vw] sm:w-[70vw] h-[2px] bg-gradient-to-r from-transparent via-amber-100 to-transparent shadow-[0_0_24px_rgba(255,248,215,0.85)] blur-[0.5px]" />
 
-          {/* Primary 4-Point Celestial Starburst Flash */}
-          <div className="animate-spark-star-main absolute top-[56%] left-1/2 w-[92vmax] h-[92vmax] bg-gradient-to-br from-white via-amber-200 to-rose-300 shadow-[0_0_90px_rgba(255,250,235,0.98)]" />
+          {/* Delicate Soft-Glow 4-Point Star Shimmer */}
+          <div className="animate-spark-star-main absolute top-[56%] left-1/2 w-[42vmax] h-[42vmax] bg-gradient-to-br from-white/75 via-amber-200/45 to-transparent blur-md" />
+          <div className="animate-spark-star-sub absolute top-[56%] left-1/2 w-[34vmax] h-[34vmax] bg-gradient-to-tr from-rose-200/45 via-white/60 to-transparent blur-md" />
 
-          {/* Secondary Rotated 4-Point Diamond Starburst (8-Point Spark Core) */}
-          <div className="animate-spark-star-sub absolute top-[56%] left-1/2 w-[80vmax] h-[80vmax] bg-gradient-to-tr from-sky-200 via-white to-amber-300" />
-
-          {/* Shooting Radial Spark Needles Bursting Outward */}
-          {[0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336].map((deg, idx) => (
+          {/* Fine Golden & Diamond Stardust Sparks Drifting Gently Outward */}
+          {[8, 28, 52, 76, 98, 122, 146, 170, 194, 218, 242, 266, 290, 314, 338].map((deg, idx) => (
             <div
               key={deg}
-              style={{ ['--ang' as string]: `${deg}deg`, animationDelay: `${(idx % 3) * 45}ms` }}
-              className="animate-spark-streak absolute top-[56%] left-1/2 w-24 sm:w-40 h-1.5 sm:h-2 bg-gradient-to-r from-amber-300 via-white to-rose-300 shadow-[0_0_16px_rgba(255,248,210,0.98)]"
+              style={{ ['--ang' as string]: `${deg}deg`, animationDelay: `${(idx % 4) * 40}ms` }}
+              className="animate-spark-streak absolute top-[56%] left-1/2 w-8 sm:w-14 h-[1.5px] bg-gradient-to-r from-transparent via-amber-200 to-white shadow-[0_0_8px_rgba(255,248,220,0.9)]"
             />
           ))}
         </div>
