@@ -1,6 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import firebaseConfig from '../../firebase-applet-config.json';
 
 const ALLOWED_CONTENT_TYPES = [
   'video/mp4',
@@ -21,9 +20,13 @@ const ALLOWED_CONTENT_TYPES = [
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
+// Clé Web Firebase : publique par conception (déjà présente dans firebase-applet-config.json).
+// Surchargeable avec la variable d'environnement FIREBASE_API_KEY.
+const DEFAULT_FIREBASE_API_KEY = 'AIzaSyDEI2wPSBfiGVjjHbE583asxSMFVViQijE';
+
 /** Vérifie un jeton Firebase (ID token) via l'API publique Identity Toolkit. */
 async function verifyFirebaseIdToken(idToken: string): Promise<string | null> {
-  const apiKey = process.env.FIREBASE_API_KEY || firebaseConfig.apiKey;
+  const apiKey = process.env.FIREBASE_API_KEY || DEFAULT_FIREBASE_API_KEY;
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
